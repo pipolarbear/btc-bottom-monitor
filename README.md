@@ -15,6 +15,8 @@ This fork adds:
   `_site` at publish time.
 - `.github/workflows/publish.yml` — refreshes the snapshots, builds, and deploys
   GitHub Pages once a day.
+- Upstream v10–v12 features (value waterfall, past cycles, custom themes, Ask,
+  self-update), merged 2026-12-13.
 - This README, listing every source, how often it is called, what it returns, and in
   what format, with request/response examples.
 
@@ -88,6 +90,37 @@ main                          data (orphan, never merged)
 ```
 
 The published `_site/` contains the app plus derived `data.json` / `recent.json`.
+
+---
+
+## Upstream sync
+
+This fork tracks upstream **v12** (`50f5c88`, 2026-11-30), merged 2026-12-13. The
+v10–v12 features are included:
+
+- **Value waterfall** — signal-type bars, bottom signature/match, expected low.
+- **Past cycles** — cycle overlays, cycle colours, date-ordered past-cycles table.
+- **Custom themes** — user-defined palettes saved in setup links.
+- **History controls** — longer views, layers, zoom, signal ranges and sorting.
+- **Ask** — an optional local assistant (off by default; see privacy below).
+- **Self-update** — the page reloads once when a newer `app.js` is published.
+- **Responsive price card.**
+
+Upstream's daily `data.json` commits are **not** merged: the fork's data comes from
+the orphan `data` branch. To sync future upstream code:
+
+```bash
+git fetch upstream
+git merge upstream/main          # keep data.json deleted if it conflicts
+```
+
+**Ask privacy:** Ask is off unless you open the page once with `?ai=1` (turn it off
+with `?ai=0`). It sends the section's visible numbers and help text to the Ollama
+server at `http://localhost:11434` (configurable in the panel). Nothing is sent to an
+external service by default.
+
+**Self-update:** `app.js` fetches the published `index.html` and reloads once when it
+sees a newer `app.js` version. This is a same-origin request only.
 
 ---
 
