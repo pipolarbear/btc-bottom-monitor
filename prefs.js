@@ -1,4 +1,4 @@
-/* BTC Value Monitor: colour palettes and setup links. Loads first on every page. */
+/* BTC Value Monitor: colour palettes, themes and setup links. Loads first on every page. */
 (function () {
   "use strict";
   var KEY = "bbm.pal", root = document.documentElement;
@@ -6,7 +6,8 @@
   function put(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
 
   // ----- setup link: #setup=<base64url JSON> copies someone's layout, colours and settings into this browser -----
-  var SETUP_KEYS = { l: "bbm.layout", o: "bbm.order", p: "bbm.pal", c: "bbm.cw", s: "bbm.skin", v: "bbm.levels", b: "bbm.cb", w: "bbm.since", k: "bbm.cards" };
+  var SETUP_KEYS = { l: "bbm.layout", o: "bbm.order", p: "bbm.pal", c: "bbm.cw", s: "bbm.skin", v: "bbm.levels", b: "bbm.cb", w: "bbm.since", k: "bbm.cards",
+    t: "bbm.themes", y: "bbm.cycv", m: "bbm.cycm", a: "bbm.c14", h: "bbm.hlay", r: "bbm.hrange", n: "bbm.sign", g: "bbm.sigsort", x: "bbm.hcmp", q: "bbm.hview", e: "bbm.wfeq", z: "bbm.elow" };
   function b64e(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function b64d(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return decodeURIComponent(escape(atob(s))); }
   function setupLink() {
@@ -21,7 +22,7 @@
       Object.keys(SETUP_KEYS).forEach(function (k) { put(SETUP_KEYS[k], typeof o[k] === "string" ? o[k] : null); });
       imported = true;
       history.replaceState(null, "", location.pathname + location.search);
-      var sk = get("bbm.skin"); if (sk) { if (sk === "auto") sk = matchMedia("(prefers-color-scheme: light)").matches ? "daylight" : "midnight"; root.setAttribute("data-skin", sk); root.setAttribute("data-light", sk === "daylight" || sk === "paper" ? "1" : "0"); }
+      var sk = get("bbm.skin"); if (sk && sk.indexOf("t:") !== 0) { if (sk === "auto") sk = matchMedia("(prefers-color-scheme: light)").matches ? "daylight" : "midnight"; root.setAttribute("data-skin", sk); root.setAttribute("data-light", sk === "daylight" || sk === "paper" ? "1" : "0"); }
       root.setAttribute("data-cb", get("bbm.cb") === "1" ? "1" : "0");
     }
   } catch (e) {}
@@ -104,5 +105,61 @@
   var cur = load();
   if (cur.id === "cb" && get("bbm.cb") !== "1") cur = { id: "default" };
   apply(cur);
-  window.BVMPrefs = { PRESETS: PRESETS, load: load, save: save, apply: apply, stepsOf: stepsOf, gen: gen, fit: fit, check: check, mix: mix, setupLink: setupLink, imported: imported };
+
+  // ----- skins and your own themes (a theme = a skin's colours, changed, plus the score colours) -----
+  var SKINS = {
+    midnight: { bg: "#0D1117", surf: "#151A22", surf2: "#1E2530", ink: "#E7EBF1", muted: "#9AA3B3", line: "#2A313D", accent: "#F0A440", up: "#5DB673", down: "#F07B6E" },
+    daylight: { bg: "#F3F5F8", surf: "#FFFFFF", surf2: "#EBEEF3", ink: "#161A22", muted: "#535B6B", line: "#D6DCE4", accent: "#A85A06", up: "#2E7D46", down: "#C2362B" },
+    terminal: { bg: "#040704", surf: "#081008", surf2: "#0F1C0F", ink: "#B8F5B0", muted: "#73B26B", line: "#1E3A1E", accent: "#4AF07A", up: "#4AF07A", down: "#F5C04A" },
+    ocean: { bg: "#071624", surf: "#0C2236", surf2: "#132D47", ink: "#E4F1FA", muted: "#93B5CC", line: "#1F3D58", accent: "#3CC8E8", up: "#5FD3A6", down: "#FF8A7A" },
+    paper: { bg: "#F4EFE6", surf: "#FBF8F2", surf2: "#EFE7DA", ink: "#2A2520", muted: "#62584E", line: "#DAD0C1", accent: "#9C3D1F", up: "#3F6B3A", down: "#A8321E" }
+  };
+  var SKIN_N = { midnight: "Midnight", daylight: "Daylight", terminal: "Terminal", ocean: "Ocean", paper: "Paper" };
+  var TV = ["bg", "surf", "surf2", "ink", "muted", "line", "accent"];
+  var TV_N = { bg: "Background", surf: "Cards", surf2: "Insets", ink: "Text", muted: "Muted text", line: "Lines", accent: "Accent" };
+  var TKEY = "bbm.themes", MAXT = 12;
+  function hexOk(h) { return /^#[0-9a-fA-F]{6}$/.test(h || ""); }
+  function validV(t) { return !!(t && SKINS[t.base] && t.v && TV.every(function (k) { return hexOk(t.v[k]); })); }
+  function validT(t) { return validV(t) && typeof t.id === "string" && /^[a-z0-9]{1,16}$/.test(t.id); }
+  function themes() { try { var a = JSON.parse(get(TKEY) || "[]"); return Array.isArray(a) ? a.filter(validT).slice(0, MAXT) : []; } catch (e) { return []; } }
+  function saveThemes(a) { a = a.filter(validT).slice(0, MAXT); put(TKEY, a.length ? JSON.stringify(a) : null); }
+  function themeById(id) { var a = themes(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
+  function lumH(h) { var c = hex2rgb(h).map(lin); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  function cr(a, b) { var x = lumH(a), y = lumH(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function isLight(bg) { return lumH(bg) > 0.25; }
+  // move a colour lighter (dark skins) or darker (light skins) until it reads well on every background given
+  function push(fg, bgs, t, light) {
+    function worst(c) { return Math.min.apply(null, bgs.map(function (b) { return cr(c, b); })); }
+    if (worst(fg) >= t) return String(fg).toUpperCase();
+    var L = rgb2lab(hex2rgb(fg)), c = fg;
+    for (var i = 0; i < 120; i++) { L[0] = Math.max(0, Math.min(1, L[0] + (light ? -0.01 : 0.01))); c = rgb2hex(lab2rgb(L)); if (worst(c) >= t) return c; if (L[0] <= 0 || L[0] >= 1) break; }
+    return light ? "#000000" : "#FFFFFF";
+  }
+  // readable text: text 7:1, muted text and the accent (links) 4.5:1, up/down marks 3:1, on the background, cards and insets
+  var NEED = { ink: 7, muted: 4.5, accent: 4.5, up: 3, down: 3 };
+  function themeVars(t) {
+    var v = {}, light = isLight(t.v.bg), bgs = [t.v.bg, t.v.surf, t.v.surf2], base = SKINS[t.base] || SKINS.midnight, changed = [], ratio = {};
+    TV.forEach(function (k) { v[k] = String(t.v[k]).toUpperCase(); });
+    var ud = isLight(base.bg) === light ? base : light ? SKINS.daylight : SKINS.midnight;
+    v.up = ud.up; v.down = ud.down;
+    Object.keys(NEED).forEach(function (k) {
+      if (t.fix !== false || k === "up" || k === "down") { var n = push(v[k], bgs, NEED[k], light); if (n !== v[k]) { v[k] = n; if (TV.indexOf(k) >= 0) changed.push(k); } }
+      ratio[k] = Math.min.apply(null, bgs.map(function (b) { return cr(v[k], b); }));
+    });
+    return { v: v, light: light, changed: changed, ratio: ratio };
+  }
+  var tst = document.createElement("style"); tst.id = "bvm-theme"; (document.head || root).appendChild(tst);
+  function applyTheme(sel, draft) {
+    var t = draft || (typeof sel === "string" && sel.indexOf("t:") === 0 ? themeById(sel.slice(2)) : null);
+    if (!t || !(draft ? validV(t) : validT(t))) { root.removeAttribute("data-theme"); tst.textContent = ""; return null; }
+    var f = themeVars(t), d = PRESETS[0][f.light ? "light" : "dark"], v = f.v;
+    root.setAttribute("data-skin", t.base); root.setAttribute("data-theme", "1"); root.setAttribute("data-light", f.light ? "1" : "0");
+    tst.textContent = ':root[data-theme="1"][data-skin]{' + TV.map(function (k) { return "--" + k + ":" + v[k]; }).join(";") + "}" +
+      ':root[data-theme="1"][data-skin]:not([data-cb="1"]){--up:' + v.up + ";--down:" + v.down + "}" +
+      ':root[data-theme="1"][data-skin]:not([data-cb="1"]):not([data-pal="1"]){' + d.map(function (c, i) { return "--b" + i + ":" + c; }).join(";") + "}";
+    return t;
+  }
+  try { var sk0 = new URLSearchParams(location.search).get("skin") || get("bbm.skin"); if (sk0 && sk0.indexOf("t:") === 0) { if (!applyTheme(sk0)) { root.setAttribute("data-skin", "midnight"); root.setAttribute("data-light", "0"); } } } catch (e) {}
+  window.BVMPrefs = { PRESETS: PRESETS, load: load, save: save, apply: apply, stepsOf: stepsOf, gen: gen, fit: fit, check: check, mix: mix, setupLink: setupLink, imported: imported,
+    SKINS: SKINS, SKIN_N: SKIN_N, TV: TV, TV_N: TV_N, NEED: NEED, MAXT: MAXT, themes: themes, saveThemes: saveThemes, themeById: themeById, themeVars: themeVars, applyTheme: applyTheme, isLight: isLight };
 })();

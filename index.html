@@ -10,10 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500..700&family=Space+Grotesk:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="skins.css?v=8">
-<link rel="stylesheet" href="app.css?v=9">
-<script src="prefs.js?v=9"></script>
+<link rel="stylesheet" href="skins.css?v=10">
+<link rel="stylesheet" href="app.css?v=12">
 <script>try { var s = new URLSearchParams(location.search), k = s.get("skin") || localStorage.getItem("bbm.skin") || "midnight"; if (k === "auto") k = matchMedia("(prefers-color-scheme: light)").matches ? "daylight" : "midnight"; document.documentElement.setAttribute("data-skin", k); document.documentElement.setAttribute("data-light", k === "daylight" || k === "paper" ? "1" : "0"); document.documentElement.setAttribute("data-cb", (s.get("cb") || localStorage.getItem("bbm.cb")) === "1" ? "1" : "0"); } catch (e) {}</script>
+<script src="prefs.js?v=12"></script>
 </head>
 <body>
 <div class="wrap" id="cap">
@@ -37,7 +37,8 @@
       <button type="button" data-st="full" aria-label="All cards: full" title="All cards: full"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M4.5 5.5h7M4.5 8h7M4.5 10.5h5"/></svg></button><button type="button" data-st="sum" aria-label="All cards: summary" title="All cards: summary"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8" rx="2"/><path d="M4.5 8h7"/></svg></button><button type="button" data-st="title" aria-label="All cards: titles only" title="All cards: titles only"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="6" width="13" height="4" rx="1.5"/></svg></button>
     </div>
     <button type="button" class="btn tb k-hide" id="cb" aria-pressed="false" aria-label="Colour-blind safe colours" title="Colour-blind safe colours"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">Colour-blind safe</span></button>
-    <button type="button" class="btn tb k-hide" id="pal-b" aria-expanded="false" aria-controls="pal" aria-label="Colours" title="Choose the score colours"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg><span class="lbl">Colours</span></button>
+    <button type="button" class="btn tb k-hide" id="pal-b" aria-expanded="false" aria-controls="pal" aria-label="Colours" title="Colours, skins and themes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg><span class="lbl">Colours</span></button>
+    <button type="button" class="btn tb tb-l k-hide" id="ai-b" aria-pressed="false" aria-expanded="false" aria-controls="ai" aria-label="Ask: chat about the page" title="Turn the Ask chat on or off (it uses Ollama on your computer)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.2 2.4c-.5.2-.7.6-.7 1.1v.4"/><path d="M12 16.3v.2"/></svg><span class="lbl">Ask</span></button>
     <button type="button" class="btn tb k-hide" id="save" aria-label="Save as image" title="Save as image"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span class="lbl" id="save-t">Save image</span></button>
     <button type="button" class="btn tb k-hide" id="arrange" aria-pressed="false" aria-label="Arrange cards" title="Arrange cards"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l-3 3 3 3"/><path d="M9 5l3-3 3 3"/><path d="M15 19l-3 3-3-3"/><path d="M19 9l3 3-3 3"/><path d="M2 12h20"/><path d="M12 2v20"/></svg><span class="lbl">Arrange</span></button>
     <button type="button" class="btn tb tb-l k-hide" id="reset-layout" hidden aria-label="Reset layout" title="Put the cards back in the default layout"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span class="lbl" id="reset-t">Reset layout</span></button>
@@ -152,11 +153,14 @@
       <button type="button" class="btn sm" id="cw-set-b" aria-expanded="false" aria-controls="cw-set" data-nocap>Settings</button>
     </div>
     <div class="cw-set" id="cw-set" hidden data-nocap>
-      <label class="cw-ctl"><span>Cheap means Value of at least <output id="cw-thr-o">60</output></span><input type="range" id="cw-thr" min="40" max="90" step="5" value="60"></label>
-      <label class="cw-ctl"><span>A window ends after <output id="cw-gap-o">12 weeks</output> below that line</span><input type="range" id="cw-gap" min="1" max="26" step="1" value="12"></label>
+      <div class="cw-ctl cw-ctl-f"><span>Presets</span><div class="seg seg-sm" role="group" aria-label="Presets" id="cw-pre"><button type="button" data-pre="strict" title="Start at 75, end after 4 weeks below">Strict · 75, 4 wk</button><button type="button" data-pre="def" title="Start at 60, end after 12 weeks below">Default · 60, 12 wk</button><button type="button" data-pre="loose" title="Start at 50, end after 16 weeks below">Loose · 50, 16 wk</button></div></div>
+      <label class="cw-ctl"><span>A window starts at Value <output id="cw-thr-o">60</output></span><input type="range" id="cw-thr" min="40" max="90" step="5" value="60"></label>
+      <label class="cw-ctl"><span>It holds while Value stays at <output id="cw-end-o">60</output></span><input type="range" id="cw-end" min="30" max="90" step="5" value="60" aria-describedby="cw-end-n"><span class="sub" id="cw-end-n">Set it below the start line for a two-line rule.</span></label>
+      <label class="cw-ctl"><span>It ends after <output id="cw-gap-o">12 weeks</output> below that</span><input type="range" id="cw-gap" min="1" max="26" step="1" value="12"></label>
+      <div class="cw-ctl"><span>Line up past windows by</span><div class="seg seg-sm" role="group" aria-label="Line up past windows by" id="cw-al"><button type="button" data-a="start">Start</button><button type="button" data-a="low">Week of the low</button></div></div>
       <div class="cw-ctl"><span>Past cycles</span><div class="seg seg-sm" role="group" aria-label="Past-cycle data" id="cw-past"><button type="button" data-p="daily">Daily (rebuilt)</button><button type="button" data-p="weekly">Weekly (backtest)</button></div></div>
       <div class="cw-ctl"><span>Levels</span><div class="seg seg-sm" role="group" aria-label="Levels" id="cw-lv"><button type="button" data-l="adj">Small-cycle</button><button type="button" data-l="classic">Classic</button></div></div>
-      <div class="cw-ctl cw-ctl-f"><button type="button" class="btn sm" id="cw-def">Back to default</button><span class="sub">Kept in this browser. Default: 60, 12 weeks, daily, small-cycle.</span></div>
+      <div class="cw-ctl cw-ctl-f"><button type="button" class="btn sm" id="cw-def">Back to default</button><span class="sub">Kept in this browser. Default: start 60, hold 60, 12 weeks, line up by start, daily, small-cycle.</span></div>
     </div>
     <div class="cw" id="cw" aria-live="polite"></div>
   </section>
@@ -174,16 +178,45 @@
 <section class="card" data-card="hist" data-name="Value score history" aria-labelledby="hist-h">
   <div class="card-h" style="align-items:center">
     <h2 id="hist-h">Value score history</h2>
-    <div class="seg" role="group" aria-label="Time range" id="ranges">
-      <button type="button" data-r="90">3M</button><button type="button" data-r="182">6M</button><button type="button" data-r="365">1Y</button><button type="button" data-r="0" aria-pressed="true">All</button>
+    <div class="hist-ctl" data-nocap>
+      <button type="button" class="btn sm" id="hz-reset" hidden>Reset zoom</button>
+      <div class="seg" role="group" aria-label="Time range" id="ranges">
+        <button type="button" data-r="90">3M</button><button type="button" data-r="182">6M</button><button type="button" data-r="365">1Y</button><button type="button" data-r="730">2Y</button><button type="button" data-r="cyc" title="Since the Nov 2022 low">Cycle</button><button type="button" data-r="0" title="All, since June 2013">All</button>
+      </div>
     </div>
   </div>
+  <div class="hcmp" id="hcmp" role="group" aria-label="Past cycles on this chart" data-nocap>
+    <span class="hc-l"><span class="seg seg-sm" role="group" aria-label="Chart view" id="hv"><button type="button" data-v="line">Line</button><button type="button" data-v="wf">Waterfall</button></span><button type="button" class="qi" data-tipk="wf" aria-label="About the waterfall">?</button></span>
+    <span class="hc-l" id="hc-lw"><button type="button" class="lchip hc-on" id="hc-on" aria-pressed="true"><svg width="22" height="8" aria-hidden="true"><line x1="2" x2="20" y1="2.5" y2="2.5" stroke="var(--cy18)" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round"/><line x1="2" x2="20" y1="6" y2="6" stroke="var(--cy22)" stroke-width="2" stroke-linecap="round"/></svg>Past cycles</button><button type="button" class="qi" data-tipk="hcmp" aria-label="About past cycles on this chart">?</button></span>
+    <span class="hc-more" id="hc-more">
+      <span class="ctl-g"><span class="ctl-l">Line up by</span><span class="seg seg-sm" role="group" aria-label="Line up past cycles by" id="hc-a"><button type="button" data-a="top">Top</button><button type="button" data-a="low">Low</button><button type="button" data-a="halv">Halving</button><button type="button" data-a="v60" title="The first close at Value 60 in each bear market">First 60</button><button type="button" data-a="exp" disabled>Your low</button></span></span>
+      <span class="ctl-g"><span class="ctl-l">After today</span><span class="seg seg-sm" role="group" aria-label="Show past cycles after today" id="hc-ah"><button type="button" data-ah="0">None</button><button type="button" data-ah="91">3M</button><button type="button" data-ah="182">6M</button><button type="button" data-ah="365">1Y</button></span></span>
+      <label class="chk"><input type="checkbox" id="hc-2014"> Add 2014–15</label>
+      <span class="ctl-g hc-exp"><label class="ctl-l" for="hc-exp">Your expected low</label><span class="hc-exp-in">day <input type="number" id="hc-exp" inputmode="numeric" min="200" max="1500" step="1" placeholder="e.g. 520" title="Days after this cycle's top (6 Oct 2025). Saved on this device only."> <span class="muted" id="hc-exp-d"></span></span></span>
+      <button type="button" class="lchip" id="wf-eq" aria-pressed="false" hidden>Equal widths</button>
+    </span>
+  </div>
   <div id="hist"><div id="tip"></div></div>
-  <div class="hl">
+  <div class="wf" id="wf" hidden><div class="wf-sc" id="wf-sc"></div><div class="wf-tip" id="wf-tip"></div></div>
+  <div class="hl" id="hlbox">
     <span><span style="width:22px;height:3px;border-radius:2px;background:var(--accent);display:inline-block"></span><span id="hl-score">Value score at the close</span></span>
-    <span><span class="sw" style="background:var(--accent);opacity:.3"></span><span class="tip" tabindex="0" data-tipk="hlow">Band: value at the day's low</span></span>
-    <span><span style="width:22px;height:0;border-top:2px dashed var(--muted);display:inline-block"></span>BTC price (right scale)</span>
+    <span class="hl-cmp" id="hl-cmp"></span>
     <span><span class="sw" style="background:var(--b3);opacity:.55"></span>Shading: Cheap, Very cheap, Extreme value</span>
+    <span class="hz-tip" id="h-range"></span>
+  </div>
+  <p class="sub hc-note" id="hc-note"></p>
+  <p class="sub wf-key" id="wf-key" hidden></p>
+  <div class="hlay" id="hlay" role="group" aria-label="Chart layers" data-nocap>
+    <span class="ctl-l">Layers</span>
+    <button type="button" class="lchip" data-l="p"><i class="lk" style="border-top:2px dashed var(--muted);height:0"></i>Price</button>
+    <button type="button" class="lchip" data-l="lg">Log price</button>
+    <button type="button" class="lchip" data-l="band" data-tipk="hlow"><i class="lk" style="background:var(--accent);opacity:.35;height:10px"></i>Value at the day's low</button>
+    <button type="button" class="lchip" data-l="bi"><i class="lk" style="background:var(--up)"></i>Bottom in?</button>
+    <span class="ctl-l">Marks</span>
+    <button type="button" class="lchip" data-l="ev"><i class="lk" style="border-top:2px dashed var(--down);height:0;width:9px"></i><i class="lk" style="border-top:2px dashed var(--up);height:0;width:9px"></i>Tops and lows</button>
+    <button type="button" class="lchip" data-l="hv"><i class="lk" style="border-top:2px dotted var(--muted);height:0"></i>Halvings</button>
+    <button type="button" class="lchip" data-l="cw"><i class="lk" style="background:var(--b3);height:6px"></i>Cheap windows</button>
+    <span class="sub hz-hint">Drag across the chart to zoom in. Double-click to zoom out.</span>
   </div>
 </section>
 
@@ -196,10 +229,12 @@
   </div>
 
   <div id="tab-d14" role="tabpanel" aria-labelledby="tab-btn-d14" class="tabp">
-    <div class="tab-top">
-      <div class="seg" role="group" aria-label="View for every signal" id="sig-all" data-nocap>
+    <div class="tab-top sig-ctl" data-nocap>
+      <div class="seg" role="group" aria-label="View for every signal" id="sig-all">
         <button type="button" data-v="heat">Heat map</button><button type="button" data-v="num">Numbers</button><button type="button" data-v="line">Line</button>
       </div>
+      <div class="seg seg-sm" role="group" aria-label="Days shown" id="sig-n"><button type="button" data-n="14">14 days</button><button type="button" data-n="30">30 days</button><button type="button" data-n="90" title="One column a week">90 days</button></div>
+      <label class="ctl-g"><span class="ctl-l">Sort</span><select id="sig-sort" class="sel-sm"><option value="w">by weight</option><option value="m">by mark now</option><option value="c">by change</option><option value="g">by type</option></select></label>
     </div>
     <div class="sig-scroll"><div class="sig" id="sig"></div></div>
     <div class="bands" id="bands"></div>
@@ -208,13 +243,17 @@
 
   <div id="tab-cyc" role="tabpanel" aria-labelledby="tab-btn-cyc" class="tabp" hidden>
     <div class="tab-top">
-      <p class="sub" style="margin:0">This cycle against the last two, lined up by days since each cycle's top. The live point is now.</p>
+      <p class="sub" style="margin:0" id="cyc-intro">This cycle against past cycles, lined up by days since each cycle's top. The live point is now.</p>
+      <p class="sub cyc-vh" style="margin:0">For the value score against past cycles, use Past cycles on the Value score history chart.</p>
       <div class="cyc-ctl" data-nocap>
-        <div class="seg" role="group" aria-label="Measure" id="cyc-metric"><button type="button" data-m="fall">Fall from top</button><button type="button" data-m="value">Value</button><button type="button" data-m="bi">Bottom in</button></div>
+        <div class="ctl-g"><span class="ctl-l">Show</span><div class="seg seg-sm" role="group" aria-label="Measure" id="cyc-metric"><button type="button" data-m="fall">Fall from top</button><button type="button" data-m="bi">Bottom in</button></div><select id="cyc-sig" class="sel-sm" aria-label="Or show one signal"><option value="">One signal…</option></select></div>
+        <div class="ctl-g"><span class="ctl-l">Line up by</span><div class="seg seg-sm" role="group" aria-label="Line up by" id="cyc-align"><button type="button" data-a="top">Top</button><button type="button" data-a="low">Low</button><button type="button" data-a="halv">Halving</button></div></div>
+        <div class="ctl-g"><span class="ctl-l">Span</span><div class="seg seg-sm" role="group" aria-label="Span" id="cyc-span"><button type="button" data-s="365">1 year</button><button type="button" data-s="730">2 years</button><button type="button" data-s="1460">Full cycle</button></div></div>
         <label class="chk"><input type="checkbox" id="cyc-2014"> Add 2014–15</label>
       </div>
     </div>
     <div id="cyc-chart"><div id="cyc-tip"></div></div>
+    <div class="cyc-lg" id="cyc-lg" aria-hidden="true"></div>
     <div class="tscroll"><table class="t cyc-t" id="cyc-t"></table></div>
     <p class="sub" style="margin:0" id="cyc-note"></p>
   </div>
@@ -256,6 +295,35 @@
 </footer>
 
 </div>
-<script src="app.js?v=9"></script>
+<aside class="ai-p" id="ai" hidden aria-labelledby="ai-h" data-nocap>
+  <div class="ai-hd">
+    <h2 id="ai-h">Ask</h2>
+    <select id="ai-sec" class="sel-sm" aria-label="Part of the page to ask about"><option value="page">Whole page</option></select>
+    <button type="button" class="btn sm" id="ai-set-b" aria-expanded="false" aria-controls="ai-set">Settings</button>
+    <button type="button" class="btn sm ai-x" id="ai-x" aria-label="Close Ask"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+  </div>
+  <div class="ai-set" id="ai-set" hidden>
+    <label class="ai-f"><span>Ollama address</span><input id="ai-url" type="url" spellcheck="false" autocomplete="off" inputmode="url"></label>
+    <div class="ai-f"><span>Model</span><div class="ai-row"><select id="ai-model" class="sel-sm" aria-label="Model"><option value="">Not connected</option></select><button type="button" class="btn sm" id="ai-test">Connect</button></div></div>
+    <p class="sub ai-st" id="ai-st" role="status"></p>
+    <details class="ai-help">
+      <summary>Set up Ollama</summary>
+      <ol>
+        <li>Install Ollama from ollama.com. Pull a model that fits your computer's memory, for example Qwen3.5 9B or Gemma 4 12B with 16 GB: <code>ollama pull &lt;model&gt;</code>.</li>
+        <li>Let this page reach Ollama. Mac: run <code>launchctl setenv OLLAMA_ORIGINS "<span class="ai-orig"></span>"</code>, then quit and reopen Ollama. Windows: add a user environment variable OLLAMA_ORIGINS = <code class="ai-orig"></code>, then quit and reopen Ollama.</li>
+        <li>Click Connect. Chrome and Edge ask to let this page reach devices on your local network: choose Allow.</li>
+        <li>Safari blocks this. Use Chrome, Edge or Firefox.</li>
+      </ol>
+    </details>
+    <div class="ai-row"><button type="button" class="btn sm" id="ai-new">New chat</button><button type="button" class="btn sm" id="ai-off">Turn off Ask on this device</button></div>
+  </div>
+  <div class="ai-log" id="ai-log" aria-live="polite"></div>
+  <form class="ai-in" id="ai-form">
+    <textarea id="ai-q" rows="2" placeholder="Ask about the page" aria-label="Your question"></textarea>
+    <button type="submit" class="btn" id="ai-send">Ask</button>
+  </form>
+  <p class="ai-foot">The model runs on your computer and sees only this section's numbers and help text. Answers can be wrong. Not financial advice.</p>
+</aside>
+<script src="app.js?v=12"></script>
 </body>
 </html>

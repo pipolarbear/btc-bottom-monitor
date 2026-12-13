@@ -1,4 +1,4 @@
-/* BTC Value Monitor v9 */
+/* BTC Value Monitor v12 */
 (function () {
   "use strict";
   // ---------- helpers ----------
@@ -132,6 +132,10 @@
     { id: "now", name: "Now", short: "Now", top: "2025-10-06", low: null, topP: 124824.45, lowP: null }
   ];
   var NOWC = CYCLES[3];
+  // one colour and one line pattern per cycle, used on every chart and table (skins.css sets the colours for each skin; Now is the accent)
+  var CYC_COL = { c14: "var(--cy14)", c18: "var(--cy18)", c22: "var(--cy22)", now: "var(--accent)" };
+  var CYC_DASH = { c14: "2 4", c18: "7 5", c22: "", now: "" };
+  function cycSw(id, wd) { wd = wd || 18; return '<svg class="cysw" width="' + wd + '" height="6" aria-hidden="true"><line x1="2" x2="' + (wd - 2) + '" y1="3" y2="3" stroke="' + CYC_COL[id] + '" stroke-width="' + (id === "now" ? 3 : 2.25) + '"' + (CYC_DASH[id] ? ' stroke-dasharray="' + CYC_DASH[id] + '"' : "") + ' stroke-linecap="round"/></svg>'; }
 
   function parts(doc, raw, mode) {
     var r = raw || (doc && doc.raw) || {}, date = doc && doc.date, p = {}, sw = 0, ss = 0;
@@ -171,7 +175,7 @@
     "ev-depth": "<span class='tt-h'>Depth</span>The deepest fall from the all-time high close ($124,824) to the lowest price so far. Ticks when it reaches the trend of past lows (−73%). Past lows: −86.6% (2015), −84.1% (2018), −77.1% (2022).",
     "ev-hl": "<span class='tt-h'>Higher low</span>After the cycle low: a bounce of at least 10%, then a pullback of at least 5% that stays above the low, then a daily close above the bounce high. A new low resets it. After past final lows it confirmed 4 days (2015), 70 days (2019) and 51 days (2023) later.",
     "ev-trend": "<span class='tt-h'>Trend</span>Daily close above its 30-day average, and the 30-day average above the 60-day. After past final lows, both held for five days running 50 days (2015), 77 days (2019) and 46 days (2023) later.",
-    clocks: "<span class='tt-h'>Cycle clock</span>Where this cycle is in time and depth, against the 2015, 2018 and 2022 lows. Time clocks say when a low has come before. Depth clocks say how deep past lows went.<span class='tt-m'>Ticks mark the readings at the 2015, 2018 and 2022 lows. The green arc spans them. The diamond is where the trend of past lows points for this cycle. The orange dot is now. Hover a clock's name for its numbers.</span>",
+    clocks: "<span class='tt-h'>Cycle clock</span>Where this cycle is in time and depth, against the 2015, 2018 and 2022 lows. Time clocks say when a low has come before. Depth clocks say how deep past lows went.<span class='tt-m'>Ticks mark the readings at the 2015, 2018 and 2022 lows, each in its cycle's colour (the same colours as the charts). The shaded arc spans them. The diamond is where the trend of past lows points for this cycle. The orange dot is now. Hover a clock's name for its numbers.</span>",
     "lv-adj": "<span class='tt-h'>Small-cycle levels</span>Each past low was less deep than the one before. For MVRV, long-term holder cost, balanced price, Mayer multiple, addresses in loss and short-term holder cost, the full-score level moves one step along the trend of the 2015, 2018 and 2022 lows. See the method page for the numbers.",
     "lv-classic": "<span class='tt-h'>Classic levels</span>Fixed full-score levels: the readings that all three past lows reached. Use this view to compare with older screenshots.",
     moved: "<span class='tt-h'>What moved</span>The signals that changed the value score most, in points of the 0–100 score. The top part is the effect of the live price against the last daily close. The lower part is the change between the last two daily closes.<span class='tt-m'>Price-linked signals follow the live price. On-chain lines update once a day at the source.</span>",
@@ -228,7 +232,9 @@
   TIPS["val-rc"] = "<span class='tt-h'>How the value score is made</span>16 signals. Each gets a mark from 0 to 100 for how close it is to its reading at past cycle lows. Weight × mark ÷ 100 = points. The points add up to the score.<span class='tt-m'>The bar has one coloured piece per signal, sized by its points: hover a piece. The hatched part is the points still missing. Open the full sum for each signal's reading (its ? button).</span>";
   TIPS["bi-rc"] = "<span class='tt-h'>How the Bottom in score is made</span>Six recovery signs that showed up after past cycle lows. Each earns points up to its maximum (weights 25, 20, 15, 10, 10 and 5, scaled to 100). The points add up to the raw score. The deep-value check then sets how much of it counts.<span class='tt-m'>Each row's ? button gives the reading now and the price that would raise it.</span>";
   TIPS.flows = "<span class='tt-h'>Money flows</span>ETF net flow, Coinbase premium, stablecoin supply and USDT dominance. Shown, not scored: there is no data before 2024, so they cannot be backtested.";
-  TIPS.sig = "<span class='tt-h'>Signals</span>Each signal scored 0–100, heaviest weight first. Hover a name to see why it matters. The small button next to a name changes the view for that signal only.";
+  TIPS.wf = "<span class='tt-h'>Value waterfall</span>Like an RF waterfall. Each panel is one cycle, oldest on the left. Columns are the 16 signals, heaviest weight on the left, and a column's width is its weight (its record at past lows). The bar over each column shows its type. Rows are weeks from the cycle's top, read downwards. Colour is each signal's 0–100 score: blue reads like past cycle lows, red is not cheap, grey is no data.<span class='tt-m'>The bottom row of each panel is its bottom signature: the average pattern within 4 weeks of the other cycles' lows. Bottom match (right) is how close each week is to it, like a matched filter; 100 = the same. The value strip shows the value score. Now is drawn as bars, past cycles as lines. Set Your expected low to stretch past cycles so their lows land on it: your scenario, kept on this device only. Equal widths gives every signal the same width. Only three past cycles, and they overlap: a guide, not a forecast.</span>";
+  TIPS.hcmp = "<span class='tt-h'>Past cycles on this chart</span>Each past bear market drawn on today's dates. It is moved in time so its top (or its low, the halving, or its first close at Value 60) falls on this cycle's. The lines run on after today, so you can see what the score did next in past cycles from the same point. The grey band is the range of the past cycles shown, and the thin line is their median (with two cycles, the average). Circles mark each cycle's low.<span class='tt-m'>Past cycles are weekly readings, from the low before each top to the next top. Hover the chart for every cycle on the same day: its score, the date, its fall from its top and how far it still was from its low. Only three past cycles, and they overlap. A guide, not a forecast.</span>";
+  TIPS.sig = "<span class='tt-h'>Signals</span>Each signal scored 0–100, heaviest weight first (Sort changes the order or groups them). Hover a name to see why it matters. The line button next to a name shows that signal across past cycles (for the value score, on the Value score history chart). The last button changes the view for that signal only.";
 
   var tt = document.createElement("div"); tt.id = "tt"; tt.setAttribute("role", "tooltip"); document.body.appendChild(tt);
   var ttEl = null;
@@ -258,18 +264,35 @@
   var S = { data: null, latest: null, prev: null, live: null, liveAt: 0, lastOk: 0, hourly: null, daily: null, range: 0, cbbi: null };
   S.lv = sget("bbm.levels") === "classic" ? "classic" : "adj";
   S.tab = sget("bbm.tab") === "cyc" ? "cyc" : "d14";
-  S.cycM = sget("bbm.cycm") || "fall"; if (["fall", "value", "bi"].indexOf(S.cycM) < 0) S.cycM = "fall";
+  S.cycM = sget("bbm.cycm") || "fall"; if (!cycMOk(S.cycM)) S.cycM = "fall";
   S.c14 = sget("bbm.c14") === "1";
+  // versus past cycles: line up by top / low / halving; span in days
+  S.cycV = (function () { var d = { a: "top", s: 730 }; try { var o = JSON.parse(sget("bbm.cycv") || "null"); if (o) { if (["top", "low", "halv"].indexOf(o.a) >= 0) d.a = o.a; if ([365, 730, 1460].indexOf(+o.s) >= 0) d.s = +o.s; } } catch (e) {} return d; })();
+  // value score history: range (days, "cyc" = since the 2022 low, 0 = all since 2013) and layers
+  S.range = (function () { var r = sget("bbm.hrange"); return r === "cyc" ? "cyc" : ["90", "182", "365", "730", "0"].indexOf(r) >= 0 ? +r : 730; })();
+  S.hlay = (function () { var d = { p: 1, lg: 0, band: 1, bi: 0, ev: 1, hv: 1, cw: 1 }; try { var o = JSON.parse(sget("bbm.hlay") || "null"); if (o) Object.keys(d).forEach(function (k) { if (k in o) d[k] = o[k] ? 1 : 0; }); } catch (e) {} return d; })();
+  S.hzoom = null;
+  // value history: past cycles on the same chart (on/off, line up by, days shown after today)
+  S.hview = sget("bbm.hview") === "wf" ? "wf" : "line";   // Value history: line chart or waterfall
+  S.wfEq = sget("bbm.wfeq") === "1";                       // waterfall: equal column widths
+  S.elow = (function () { var v = +sget("bbm.elow"); return v >= 200 && v <= 1500 ? Math.round(v) : null; })();   // your expected low: days after this cycle's top (this device only)
+  S.hcmp = (function () { var d = { on: 1, a: "top", ah: 182 }; try { var o = JSON.parse(sget("bbm.hcmp") || "null"); if (o) { if ("on" in o) d.on = o.on ? 1 : 0; if (["top", "low", "halv", "v60", "exp"].indexOf(o.a) >= 0) d.a = o.a; if ([0, 91, 182, 365].indexOf(+o.ah) >= 0) d.ah = +o.ah; } } catch (e) {} if (d.a === "exp" && !S.elow) d.a = "top"; return d; })();
+  // signals grid: days shown and row order
+  S.sigN = [14, 30, 90].indexOf(+sget("bbm.sign")) >= 0 ? +sget("bbm.sign") : 14;
+  S.sigSort = ["w", "m", "c", "g"].indexOf(sget("bbm.sigsort")) >= 0 ? sget("bbm.sigsort") : "w";
+  function cycMOk(m) { if (["fall", "bi"].indexOf(m) >= 0) return true; if (!/^s:/.test(m || "")) return false; for (var i = 0; i < IND.length; i++) if (IND[i].k === m.slice(2)) return true; return false; }
 
   // ---------- skins ----------
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
   var LIGHT = { daylight: 1, paper: 1 };
-  function applySkin() {
-    var sel = S.skinSel || "auto";
-    var sk = sel === "auto" ? (mq && mq.matches ? "daylight" : "midnight") : sel;
-    var root = document.documentElement;
-    root.setAttribute("data-skin", sk);
-    root.setAttribute("data-light", LIGHT[sk] ? "1" : "0");
+  function applySkin(draft) {
+    var sel = S.skinSel || "auto", B = window.BVMPrefs, root = document.documentElement;
+    var t = B && B.applyTheme ? B.applyTheme(sel, draft) : null;
+    if (!t) {
+      var sk = sel === "auto" ? (mq && mq.matches ? "daylight" : "midnight") : /^t:/.test(sel) ? "midnight" : sel;
+      root.setAttribute("data-skin", sk);
+      root.setAttribute("data-light", LIGHT[sk] ? "1" : "0");
+    }
     root.setAttribute("data-cb", S.cb ? "1" : "0");
     $("cb").setAttribute("aria-pressed", S.cb ? "true" : "false");
     var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", css("--bg"));
@@ -527,7 +550,7 @@
     r.p = P; if (P < r.lo) r.lo = P;
     var pv = dr[dr.length - 2];
     if (pv && pv.low <= r.lo) { r.low = pv.low; r.dsl = pv.dsl + 1; } else { r.low = r.lo; r.dsl = 0; }
-    r.v = {}; r.vl = {};
+    r.v = {}; r.vl = {}; r.pp = null;
     var lv = levAt(Date.now()); if (lv) { r.fund = lv.f; r.oidd = lv.o; }
   }
   function rowDoc(o) {
@@ -561,9 +584,9 @@
     var rows = S.histW.filter(function (o) { return !(S.dr && o.d >= NOWC.top); });
     if (S.dr) rows = rows.concat(S.dr);
     S.hist = { rows: rows };
-    // Bottom in for each cycle window (top to top + 900 days), with the running value peak as the gate
-    CYCLES.forEach(function (c) {
-      var end = addDays(c.top, 900), vm = null;
+    // Bottom in for each cycle window (top to the day before the next top), with the running value peak as the gate
+    CYCLES.forEach(function (c, ci) {
+      var end = ci < CYCLES.length - 1 ? addDays(CYCLES[ci + 1].top, -1) : addDays(c.top, 1500), vm = null;
       rows.forEach(function (o) {
         if (o.d < c.top || o.d > end) return;
         var v = histVal(o, "adj"); if (v != null) vm = vm == null ? v : Math.max(vm, v);
@@ -839,15 +862,13 @@
   }
 
   // history
-  // value score history: weekly rows from Sep 2025, daily rows (UTC days) from the cycle top; sl = score at the day's (week's) low
-  var HIST_FROM = "2025-09-01";
+  // value score history: weekly rows from June 2013, daily rows (UTC days) from the cycle top; sl = score at the day's (week's) low
   function series() {
     var out = [];
     if (S.hist) S.hist.rows.forEach(function (o) {
-      if (o.d < HIST_FROM) return;
       var s = histVal(o); if (s == null) return;
       var sl = o.lo && o.lo < o.p ? histValAt(o, o.lo) : s;
-      out.push({ d: o.d, s: s, sl: sl == null ? s : Math.max(s, sl), p: o.p, lo: o.lo, wk: !o.dly, live: !!o.live, est: !!o.est });
+      out.push({ d: o.d, s: s, sl: sl == null ? s : Math.max(s, sl), p: o.p, lo: o.lo, bi: o.bi, wk: !o.dly, live: !!o.live, est: !!o.est });
     });
     var lastD = out.length ? out[out.length - 1].d : "";
     if (!S.dr) (S.recs || []).forEach(function (x) { if (x.date <= lastD) return; var s = parts(recDoc(x)).total; if (s != null) out.push({ d: x.date, s: s, sl: s, p: x.price, rec: true }); });
@@ -855,76 +876,297 @@
   }
   function niceStep(span) { var c = [1000, 2000, 5000, 10000, 20000, 25000, 50000]; for (var i = 0; i < c.length; i++) if (span / c[i] <= 5) return c[i]; return 100000; }
   function addMonths(s, n) { var y = +s.slice(0, 4), mo = +s.slice(5, 7) - 1 + n; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; return y + "-" + String(mo + 1).padStart(2, "0") + "-01"; }
+  function kUsd(p) { return p >= 1000 ? "$" + (Math.round(p / 100) / 10) + "k" : "$" + Math.round(p); }
+  var HRANGE = { "90": "3M", "182": "6M", "365": "1Y", "730": "2Y", cyc: "since the Nov 2022 low", "0": "all since Jun 2013" };
+  // ---------- value history: past cycles on the same dates ----------
+  // Each past cycle is moved in time so its top (or low, halving, or first close at Value 60) falls on this cycle's.
+  // Past cycles use the weekly rows, from the low before their top to the day before the next top.
+  var HCMP_A = { top: "top", low: "low", halv: "halving", v60: "first close at Value 60", exp: "top" };
+  function firstV60(c) {
+    if (!S.hist) return null;
+    var ci = CYCLES.indexOf(c), end = ci < CYCLES.length - 1 ? CYCLES[ci + 1].top : "9999", rows = S.hist.rows;
+    for (var i = 0; i < rows.length; i++) { var o = rows[i]; if (o.d < c.top || o.d >= end || o.live) continue; var v = histVal(o); if (v != null && v >= 60) return o.d; }
+    return null;
+  }
+  function hcAnchor(c, a) {
+    if (a === "exp") return c.top;
+    if (a === "v60") return firstV60(c);
+    if (a === "low") return c.low || cycleLowNow(liveP()).ld || null;
+    if (a === "halv") return HALV[CYCLES.indexOf(c)];
+    return c.top;
+  }
+  // your expected low: stretch a past cycle in time so its top and low land on this cycle's top and your expected low
+  function hcScale(c, a) { if (a !== "exp" || !S.elow || c === NOWC || !c.low) return 1; return S.elow / daysBetween(c.top, c.low); }
+  function hcLines() {
+    if (!S.hcmp.on || !S.hist) return [];
+    var a = S.hcmp.a, an = hcAnchor(NOWC, a); if (!an) return [];
+    return CYCLES.filter(function (c) { return c.id !== "now" && (c.id !== "c14" || S.c14); }).map(function (c) {
+      var ac = hcAnchor(c, a); if (!ac) return null;
+      var ci = CYCLES.indexOf(c), r0 = ci > 0 ? CYCLES[ci - 1].low : "0000", r1 = CYCLES[ci + 1].top, off = daysBetween(ac, an), sc = hcScale(c, a), pts = [];
+      var toNow = function (d) { return addDays(an, Math.round(daysBetween(ac, d) * sc)); }, toPast = function (d) { return addDays(ac, Math.round(daysBetween(an, d) / sc)); };
+      S.hist.rows.forEach(function (o) { if (o.d < r0 || o.d >= r1 || o.live) return; var v = histVal(o); if (v != null) pts.push({ d: toNow(o.d), s: v, p: o.p }); });
+      return { c: c, off: off, an: ac, sc: sc, tol: 22 * Math.max(1, sc), toNow: toNow, toPast: toPast, pts: pts };
+    }).filter(function (Ln) { return Ln && Ln.pts.length > 1; });
+  }
+  function hcIdx(pts, d) { var lo = 0, hi = pts.length - 1; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (pts[m].d <= d) lo = m; else hi = m; } return [lo, hi]; }
+  // a line's value on a date: straight between the readings either side when they are at most 3 weeks apart
+  function hcAt(pts, d, tolD) {
+    if (!pts.length || d < pts[0].d || d > pts[pts.length - 1].d) return null;
+    var ix = hcIdx(pts, d), A = pts[ix[0]], B = pts[ix[1]];
+    if (A.d === d) return A.s; if (B.d === d) return B.s;
+    var ta = dnum(A.d), tb = dnum(B.d); if (tb - ta > (tolD || 22) * 864e5) return null;
+    return A.s + (B.s - A.s) * (dnum(d) - ta) / (tb - ta);
+  }
+  function hcNear(pts, d, tolD) {
+    if (!pts.length) return null;
+    var ix = hcIdx(pts, d), A = pts[ix[0]], B = pts[ix[1]], q = Math.abs(daysBetween(A.d, d)) <= Math.abs(daysBetween(B.d, d)) ? A : B;
+    return Math.abs(daysBetween(q.d, d)) <= (tolD || 8) ? q : null;
+  }
+  function hcMed(vs) { vs = vs.slice().sort(function (a, b) { return a - b; }); var n = vs.length; return n % 2 ? vs[(n - 1) / 2] : (vs[n / 2 - 1] + vs[n / 2]) / 2; }
+  function syncHc() {
+    var on = !!S.hcmp.on, b = $("hc-on"); if (!b) return;
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    Array.prototype.forEach.call(document.querySelectorAll("#hc-a button"), function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-a") === S.hcmp.a ? "true" : "false"); });
+    Array.prototype.forEach.call(document.querySelectorAll("#hc-ah button"), function (x) { x.setAttribute("aria-pressed", +x.getAttribute("data-ah") === S.hcmp.ah ? "true" : "false"); });
+    var wf = S.hview === "wf";
+    Array.prototype.forEach.call(document.querySelectorAll("#hv button"), function (x) { x.setAttribute("aria-pressed", (x.getAttribute("data-v") === "wf") === wf ? "true" : "false"); });
+    $("hc-lw").hidden = wf; var eq = $("wf-eq"); if (eq) { eq.hidden = !wf; eq.setAttribute("aria-pressed", S.wfEq ? "true" : "false"); }
+    $("hc-2014").checked = S.c14; $("hc-more").hidden = !on && !wf;
+    var be = document.querySelector('#hc-a button[data-a="exp"]'); if (be) { be.disabled = !S.elow; be.title = S.elow ? "Stretch past cycles so their lows land on your expected low (day " + S.elow + ")" : "Set your expected low first"; }
+    var ei = $("hc-exp"); if (ei && document.activeElement !== ei) ei.value = S.elow || ""; var ed = $("hc-exp-d"); if (ed) ed.textContent = S.elow ? fdy(addDays(NOWC.top, S.elow)) : "";
+    var c2 = $("cyc-2014"); if (c2) c2.checked = S.c14;
+  }
   function renderHistory() {
     if (!S.latest) return;
-    var box = $("hist"), W = Math.max(300, box.clientWidth || 800), H = W >= 900 ? 320 : W >= 600 ? 270 : 230;
+    var isWf = S.hview === "wf";
+    ["hist", "hlbox", "hlay", "ranges", "hc-note"].forEach(function (id) { var el = $(id); if (el) el.hidden = isWf; });
+    if ($("wf")) $("wf").hidden = !isWf; if ($("wf-key")) $("wf-key").hidden = !isWf;
+    if (isWf) { hideHistTip(); renderWaterfall(); return; }
+    if (typeof wfHide === "function") wfHide();
+    var box = $("hist"), W = Math.max(300, box.clientWidth || 800), H = W >= 900 ? 340 : W >= 600 ? 290 : 240, L = S.hlay;
     var ml = 34, mr = 60, mt = 12, mb = 26, iw = W - ml - mr, ih = H - mt - mb;
     var all = series(); if (!all.length) return;
     var end = all[all.length - 1].d, today = utcToday(); if (today > end) end = today;
-    var start = S.range ? addDays(end, -S.range) : all[0].d;
-    var pts = all.filter(function (p) { return p.d >= start; });
-    var t0 = dnum(start), t1 = dnum(end);
+    var start = S.range === "cyc" ? CYCLES[2].low : S.range ? addDays(end, -S.range) : all[0].d;
+    var C = hcLines(), an = C.length ? hcAnchor(NOWC, S.hcmp.a) : null, endX = addDays(end, C.length ? S.hcmp.ah : 0);
+    if (S.hzoom) { start = S.hzoom[0]; endX = S.hzoom[1]; end = endX < today ? endX : today; }
+    var pts = all.filter(function (p) { return p.d >= start && p.d <= end; });
+    var t0 = dnum(start), t1 = dnum(endX);
     function X(d) { return ml + (dnum(d) - t0) / (t1 - t0 || 1) * iw; }
     function Y(s) { return mt + (1 - Math.max(0, Math.min(100, s)) / 100) * ih; }
     var prices = pts.filter(function (q) { return q.p; }).map(function (q) { return [q.d, q.p]; });
-    var pmin = 0, pmax = 1, step = 10000;
+    var pmin = 0, pmax = 1, step = 10000, pticks = [], lg = !!L.lg;
     if (prices.length > 1) {
       var vs = prices.map(function (p) { return p[1]; }); pmin = Math.min.apply(null, vs); pmax = Math.max.apply(null, vs);
-      step = niceStep(pmax - pmin); pmin = Math.floor(pmin * 0.97 / step) * step; pmax = Math.ceil(pmax * 1.03 / step) * step;
+      if (lg) {
+        pmin = pmin * 0.92; pmax = pmax * 1.06;
+        for (var e = Math.floor(Math.log10(pmin)); e <= Math.ceil(Math.log10(pmax)); e++) [1, 2, 5].forEach(function (f) { var v = f * Math.pow(10, e); if (v >= pmin && v <= pmax) pticks.push(v); });
+        if (pticks.length > 7) pticks = pticks.filter(function (v) { var f = v / Math.pow(10, Math.floor(Math.log10(v) + 1e-9)); return f < 1.5 || f > 4.5; });
+        if (pticks.length > 7) pticks = pticks.filter(function (v) { var f = v / Math.pow(10, Math.floor(Math.log10(v) + 1e-9)); return f < 1.5; });
+      } else {
+        step = niceStep(pmax - pmin); pmin = Math.floor(pmin * 0.97 / step) * step; pmax = Math.ceil(pmax * 1.03 / step) * step;
+        for (var pp = pmin; pp <= pmax + 1; pp += step) pticks.push(pp);
+      }
     }
-    function PY(p) { return mt + (1 - (p - pmin) / (pmax - pmin)) * ih; }
-    var g = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Value score and BTC price over time">';
+    function PY(p) { return lg ? mt + (1 - (Math.log10(p) - Math.log10(pmin)) / (Math.log10(pmax) - Math.log10(pmin))) * ih : mt + (1 - (p - pmin) / (pmax - pmin)) * ih; }
+    function PT(d, s) { return X(d).toFixed(1) + "," + Y(s).toFixed(1); }
+    var g = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Value score and BTC price over time' + (C.length ? ", with past cycles" : "") + '">';
     [[90, 100, 5, .12], [75, 90, 4, .09], [60, 75, 3, .07]].forEach(function (z) { g += '<rect x="' + ml + '" y="' + Y(z[1]).toFixed(1) + '" width="' + iw + '" height="' + (Y(z[0]) - Y(z[1])).toFixed(1) + '" fill="var(--b' + z[2] + ')" opacity="' + z[3] + '"/>'; });
     [0, 40, 60, 75, 90, 100].forEach(function (s) { g += '<line x1="' + ml + '" x2="' + (ml + iw) + '" y1="' + Y(s).toFixed(1) + '" y2="' + Y(s).toFixed(1) + '" stroke="var(--line)" stroke-dasharray="' + (s === 0 ? "0" : "3 4") + '"/><text x="' + (ml - 6) + '" y="' + Y(s).toFixed(1) + '" text-anchor="end" dominant-baseline="middle">' + s + "</text>"; });
-    if (prices.length > 1) {
-      for (var p = pmin; p <= pmax + 1; p += step) g += '<text x="' + (ml + iw + 6) + '" y="' + PY(p).toFixed(1) + '" dominant-baseline="middle">$' + (p / 1000) + "k</text>";
-      g += '<polyline fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round" points="' + prices.map(function (q) { return X(q[0]).toFixed(1) + "," + PY(q[1]).toFixed(1); }).join(" ") + '"/>';
+    // the days after today: what past cycles did next
+    if (endX > today && today >= start) {
+      var fx0 = X(today);
+      g += '<rect x="' + fx0.toFixed(1) + '" y="' + mt + '" width="' + Math.max(0, ml + iw - fx0).toFixed(1) + '" height="' + ih + '" fill="var(--ink)" opacity=".045"/>';
+      g += '<line x1="' + fx0.toFixed(1) + '" x2="' + fx0.toFixed(1) + '" y1="' + mt + '" y2="' + (mt + ih) + '" stroke="var(--muted)" stroke-dasharray="2 3"/>';
+      if (ml + iw - fx0 > 150) g += '<text x="' + (fx0 + 6).toFixed(1) + '" y="' + (mt + ih - 12) + '" style="font-size:10.5px">Past cycles after this point</text>';
     }
-    var spanD = daysBetween(start, end), stepM = spanD > 400 ? 3 : spanD > 200 ? 2 : 1, lastX = -99;
+    // markers: cheap windows (strip at the foot), halvings, cycle tops and lows
+    var mlab = [];
+    function inR(d) { return d >= start && d <= endX; }
+    if (L.cw && S.cw) S.cw.past.concat(S.cw.now).forEach(function (w) {
+      if (w.none || !w.start) return; var a = w.start < start ? start : w.start, b = w.on ? end : w.last > end ? end : w.last; if (b < start || a > end) return;
+      var x0 = X(a), x1 = Math.max(x0 + 2, X(b));
+      g += '<rect class="h-cw" x="' + x0.toFixed(1) + '" y="' + (mt + ih - 6) + '" width="' + (x1 - x0).toFixed(1) + '" height="6" rx="1.5" fill="var(--b3)"/><rect x="' + x0.toFixed(1) + '" y="' + mt + '" width="' + (x1 - x0).toFixed(1) + '" height="' + (ih - 6) + '" fill="var(--b3)" opacity=".06"/>';
+    });
+    if (S.elow) { var eld = addDays(NOWC.top, S.elow); if (inR(eld)) { g += '<line x1="' + X(eld).toFixed(1) + '" x2="' + X(eld).toFixed(1) + '" y1="' + mt + '" y2="' + (mt + ih) + '" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="8 4"/>'; mlab.push({ x: X(eld), t: "Your low? d" + S.elow, c: "var(--ink)" }); } }
+    if (L.hv) HALV.forEach(function (h) { if (inR(h)) { g += '<line x1="' + X(h).toFixed(1) + '" x2="' + X(h).toFixed(1) + '" y1="' + mt + '" y2="' + (mt + ih) + '" stroke="var(--muted)" stroke-dasharray="1 3" opacity=".8"/>'; mlab.push({ x: X(h), t: "Halving ’" + h.slice(2, 4) }); } });
+    if (L.ev) CYCLES.forEach(function (c) {
+      [["Top", c.top], ["Low", c.low]].forEach(function (z) { if (z[1] && inR(z[1])) { g += '<line x1="' + X(z[1]).toFixed(1) + '" x2="' + X(z[1]).toFixed(1) + '" y1="' + mt + '" y2="' + (mt + ih) + '" stroke="var(--' + (z[0] === "Top" ? "down" : "up") + ')" stroke-dasharray="4 3" opacity=".55"/>'; mlab.push({ x: X(z[1]), t: z[0] + " ’" + z[1].slice(2, 4), c: z[0] === "Top" ? "var(--down)" : "var(--up)" }); } });
+    });
+    mlab.sort(function (a, b) { return a.x - b.x; });
+    var rowX = [-99, -99];
+    mlab.forEach(function (l) {
+      var r = l.x - rowX[0] >= 52 ? 0 : l.x - rowX[1] >= 52 ? 1 : -1; if (r < 0) return; rowX[r] = l.x;
+      var anc = l.x > ml + iw - 30 ? "end" : "start";
+      g += '<text x="' + (l.x + (anc === "end" ? -3 : 3)).toFixed(1) + '" y="' + (mt + 9 + r * 11) + '" text-anchor="' + anc + '" style="font-size:10px' + (l.c ? ";fill:" + l.c : "") + '">' + esc(l.t) + "</text>";
+    });
+    if (prices.length > 1 && L.p) {
+      pticks.forEach(function (p) { g += '<text x="' + (ml + iw + 6) + '" y="' + PY(p).toFixed(1) + '" dominant-baseline="middle">' + kUsd(p) + "</text>"; });
+      g += '<polyline fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round"' + (C.length ? ' opacity=".6"' : "") + ' points="' + prices.map(function (q) { return X(q[0]).toFixed(1) + "," + PY(q[1]).toFixed(1); }).join(" ") + '"/>';
+    }
+    var spanD = daysBetween(start, endX), stepM = spanD > 1100 ? 12 : spanD > 400 ? 3 : spanD > 200 ? 2 : 1, lastX = -99;
     var m = start.slice(0, 7) + "-01"; if (m < start) m = addMonths(m, 1);
-    while (m <= end) {
+    while (m <= endX) {
       var mi = +m.slice(5, 7) - 1;
-      if (mi % stepM === 0) { var x = X(m); if (x - lastX > 44) { g += '<text x="' + x.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + MON[mi] + (mi === 0 || lastX < 0 ? " " + m.slice(2, 4) : "") + "</text>"; lastX = x; } }
+      if (mi % stepM === 0) { var x = X(m); if (x - lastX > 44) { g += '<text x="' + x.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + (stepM === 12 ? m.slice(0, 4) : MON[mi] + (mi === 0 || lastX < 0 ? " " + m.slice(2, 4) : "")) + "</text>"; lastX = x; } }
       m = addMonths(m, 1);
     }
+    // past cycles: the range between them, their median, then one line each
+    var cmk = "", clab = [];
+    if (C.length) {
+      var gstep = Math.max(1, Math.round(spanD / 160)), segs = [], cur = null;
+      for (var gd = start; gd <= endX; gd = addDays(gd, gstep)) {
+        var gv = C.map(function (Ln) { return hcAt(Ln.pts, gd, Ln.tol); }).filter(function (v) { return v != null; });
+        if (gv.length < 2) { cur = null; continue; }
+        if (!cur) { cur = []; segs.push(cur); }
+        cur.push({ d: gd, lo: Math.min.apply(null, gv), hi: Math.max.apply(null, gv), m: hcMed(gv) });
+      }
+      segs.forEach(function (sg) {
+        if (sg.length < 2) return;
+        var up = sg.map(function (q) { return PT(q.d, q.hi); }), dn = sg.slice().reverse().map(function (q) { return PT(q.d, q.lo); });
+        g += '<polygon points="' + up.concat(dn).join(" ") + '" fill="var(--muted)" opacity=".17"/>';
+        g += '<polyline fill="none" stroke="var(--ink)" stroke-width="1.25" stroke-linejoin="round" opacity=".5" points="' + sg.map(function (q) { return PT(q.d, q.m); }).join(" ") + '"/>';
+      });
+      C.forEach(function (Ln) {
+        var c = Ln.c, col = CYC_COL[c.id], vis = Ln.pts.filter(function (q) { return q.d >= start && q.d <= endX; });
+        if (vis.length < 2) return;
+        g += '<polyline fill="none" stroke="' + col + '" stroke-width="' + (c.id === "c14" ? 1.75 : 2.1) + '"' + (CYC_DASH[c.id] ? ' stroke-dasharray="' + CYC_DASH[c.id] + '"' : "") + ' stroke-linejoin="round" stroke-linecap="round" points="' + vis.map(function (q) { return PT(q.d, q.s); }).join(" ") + '"/>';
+        // its own top and low, where they fall on this chart
+        [["low", c.low], ["top", c.top]].forEach(function (z) {
+          var sd = Ln.toNow(z[1]); if (sd < start || sd > endX) return;
+          var v = hcAt(Ln.pts, sd, Ln.tol); if (v == null) return;
+          var ex = X(sd), ey = Y(v);
+          if (z[0] === "low") { cmk += '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="4.5" fill="var(--surf)" stroke="' + col + '" stroke-width="2.25"/>'; clab.push({ x: ex, y: ey - 9, t: c.short + " low", col: col, anc: "middle" }); }
+          else cmk += '<path d="M' + ex.toFixed(1) + "," + (ey - 5.5).toFixed(1) + 'l5,8.5h-10z" fill="var(--surf)" stroke="' + col + '" stroke-width="1.75" stroke-linejoin="round"/>';
+        });
+      });
+    }
     if (pts.length > 1) {
-      // band from the score at the close up to the score at the day's low
-      var up = pts.map(function (q) { return X(q.d).toFixed(1) + "," + Y(q.sl).toFixed(1); }), dn = pts.slice().reverse().map(function (q) { return X(q.d).toFixed(1) + "," + Y(q.s).toFixed(1); });
-      g += '<polygon points="' + up.concat(dn).join(" ") + '" fill="var(--accent)" opacity=".22"/>';
-      g += '<polyline fill="none" stroke="var(--accent)" stroke-width="1" opacity=".6" stroke-linejoin="round" points="' + up.join(" ") + '"/>';
+      if (L.band) {
+        // band from the score at the close up to the score at the day's low
+        var up = pts.map(function (q) { return X(q.d).toFixed(1) + "," + Y(q.sl).toFixed(1); }), dn = pts.slice().reverse().map(function (q) { return X(q.d).toFixed(1) + "," + Y(q.s).toFixed(1); });
+        g += '<polygon points="' + up.concat(dn).join(" ") + '" fill="var(--accent)" opacity=".22"/>';
+        g += '<polyline fill="none" stroke="var(--accent)" stroke-width="1" opacity=".6" stroke-linejoin="round" points="' + up.join(" ") + '"/>';
+      }
+      if (L.bi) {
+        // Bottom in? on the same 0-100 scale; a gap of more than three weeks breaks the line
+        var seg = [], prevD = null;
+        pts.forEach(function (q) {
+          if (q.bi == null) { prevD = null; return; }
+          if (!prevD || daysBetween(prevD, q.d) > 21) seg.push([]);
+          seg[seg.length - 1].push(X(q.d).toFixed(1) + "," + Y(q.bi).toFixed(1)); prevD = q.d;
+        });
+        seg.forEach(function (sg) { if (sg.length > 1) g += '<polyline fill="none" stroke="var(--up)" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" points="' + sg.join(" ") + '"/>'; });
+      }
       g += '<polyline fill="none" stroke="var(--accent)" stroke-width="2.75" stroke-linejoin="round" stroke-linecap="round" points="' + pts.map(function (q) { return X(q.d).toFixed(1) + "," + Y(q.s).toFixed(1); }).join(" ") + '"/>';
       // mark the deepest value of this bear market: the highest score at a daily low since the top
       var pk = null; pts.forEach(function (q) { if (q.d >= NOWC.top && (!pk || q.sl > pk.sl)) pk = q; });
-      if (pk && pk.sl - pk.s >= 1) {
-        var px0 = X(pk.d), py0 = Y(pk.sl), lab = Math.round(pk.sl) + " at " + usd(pk.lo) + " (" + fd(pk.d) + ")", anc = px0 > ml + iw * 0.6 ? "end" : "start";
+      if (L.band && pk && pk.sl - pk.s >= 1) {
+        var px0 = X(pk.d), py0 = Y(pk.sl), lab = "Low of day: " + Math.round(pk.sl) + " at " + usd(pk.lo) + " (" + fd(pk.d) + ")", anc = px0 > ml + iw * 0.6 ? "end" : "start";
+        function fits(t, an2) { var w = t.length * 6.4; return an2 === "end" ? px0 - 8 - w >= 0 : px0 + 8 + w <= W; }
+        if (!fits(lab, anc)) { if (fits(lab, anc === "end" ? "start" : "end")) anc = anc === "end" ? "start" : "end"; else { lab = "Day low " + Math.round(pk.sl); if (!fits(lab, anc)) anc = anc === "end" ? "start" : "end"; } }
         g += '<circle cx="' + px0.toFixed(1) + '" cy="' + py0.toFixed(1) + '" r="4.5" fill="var(--surf)" stroke="var(--accent)" stroke-width="2"/>';
-        g += '<text x="' + (px0 + (anc === "end" ? -8 : 8)).toFixed(1) + '" y="' + Math.max(mt + 10, py0 - 8).toFixed(1) + '" text-anchor="' + anc + '" style="fill:var(--accent);font-weight:600">Low of day: ' + esc(lab) + "</text>";
+        g += '<text x="' + (px0 + (anc === "end" ? -8 : 8)).toFixed(1) + '" y="' + Math.max(mt + 32, py0 - 8).toFixed(1) + '" text-anchor="' + anc + '" style="fill:var(--accent);font-weight:600">' + esc(lab) + "</text>";
       }
     }
+    g += cmk;
+    // labels on the past lines: keep inside the chart and apart from each other
+    clab.forEach(function (l) { l.y = Math.max(mt + 10, Math.min(mt + ih - 4, l.y)); });
+    clab.sort(function (a, b) { return a.y - b.y; });
+    for (var li = 1; li < clab.length; li++) for (var lj = 0; lj < li; lj++) if (Math.abs(clab[li].x - clab[lj].x) < 56 && clab[li].y - clab[lj].y < 12) clab[li].y = clab[lj].y + 12;
+    clab.forEach(function (l) { g += '<text x="' + l.x.toFixed(1) + '" y="' + Math.min(mt + ih - 2, l.y).toFixed(1) + '" text-anchor="' + l.anc + '" style="font-size:10.5px;font-weight:600;fill:' + l.col + '">' + esc(l.t) + "</text>"; });
     var P = liveP();
-    if (P) { var ls = scoreAt(P); g += '<circle cx="' + X(end).toFixed(1) + '" cy="' + Y(ls).toFixed(1) + '" r="6" fill="var(--ink)" stroke="var(--surf)" stroke-width="3"/><text x="' + (X(end) - 10).toFixed(1) + '" y="' + (Y(ls) + 22).toFixed(1) + '" text-anchor="end" style="fill:var(--ink);font-weight:600">' + Math.round(ls) + " live</text>"; }
-    g += '<line id="xh" x1="0" x2="0" y1="' + mt + '" y2="' + (mt + ih) + '" stroke="var(--muted)" stroke-dasharray="3 3" style="display:none"/><circle id="xd" r="5" fill="var(--accent)" stroke="var(--surf)" stroke-width="2" style="display:none"/></svg>';
+    if (P && end >= today && today <= endX) { var ls = scoreAt(P); g += '<circle cx="' + X(today).toFixed(1) + '" cy="' + Y(ls).toFixed(1) + '" r="6" fill="var(--ink)" stroke="var(--surf)" stroke-width="3"/><text x="' + (X(today) - 10).toFixed(1) + '" y="' + (Y(ls) + 22).toFixed(1) + '" text-anchor="end" style="fill:var(--ink);font-weight:600">' + Math.round(ls) + " live</text>"; }
+    g += '<rect id="hsel" x="0" y="' + mt + '" width="0" height="' + ih + '" fill="var(--accent)" opacity=".14" style="display:none"/>';
+    g += '<line id="xh" x1="0" x2="0" y1="' + mt + '" y2="' + (mt + ih) + '" stroke="var(--muted)" stroke-dasharray="3 3" style="display:none"/>' +
+      '<g id="xcd" style="display:none">' + C.map(function (Ln) { return '<circle r="4.5" fill="' + CYC_COL[Ln.c.id] + '" stroke="var(--surf)" stroke-width="2"/>'; }).join("") + "</g>" +
+      '<circle id="xd" r="5" fill="var(--accent)" stroke="var(--surf)" stroke-width="2" style="display:none"/><circle id="xb" r="4" fill="var(--up)" stroke="var(--surf)" stroke-width="2" style="display:none"/></svg>';
     var tip = $("tip"); box.innerHTML = g; box.appendChild(tip);
-    S.hgeo = { X: X, Y: Y, pts: pts, ml: ml, iw: iw, W: W };
+    S.hgeo = { X: X, Y: Y, pts: pts, ml: ml, iw: iw, W: W, mt: mt, ih: ih, t0: t0, t1: t1, C: C, an: an };
+    var zr = $("hz-reset"); if (zr) zr.hidden = !S.hzoom;
+    var hr = $("h-range"); if (hr) hr.textContent = S.hzoom ? "Zoom: " + fdy(start) + " to " + fdy(endX) : "";
+    // key and note for the past cycles
+    var hk = $("hl-cmp");
+    if (hk) hk.innerHTML = C.length ? C.map(function (Ln) { return "<span>" + cycSw(Ln.c.id, 22) + esc(Ln.c.name) + "</span>"; }).join("") +
+      '<span><span class="sw" style="background:var(--muted);opacity:.4"></span>Past range</span><span><svg width="22" height="6" aria-hidden="true"><line x1="1" x2="21" y1="3" y2="3" stroke="var(--ink)" stroke-width="1.5" opacity=".6"/></svg>Median of past cycles</span>' : "";
+    var hn = $("hc-note");
+    if (hn) {
+      var lvN = S.lv === "adj" ? "small-cycle" : "classic", a0 = S.hcmp.a;
+      if (!S.hcmp.on) hn.textContent = "";
+      else if (!S.hist) hn.textContent = "Loading the past cycles…";
+      else if (!C.length) hn.textContent = a0 === "v60" ? "Past cycles: no close at Value 60 yet in this bear market to line them up by." : "Past cycles: nothing to line up by yet.";
+      else if (a0 === "exp") hn.textContent = "Past cycles are stretched so their top and low land on this cycle's top and your expected low, day " + S.elow + " (" + fdy(addDays(NOWC.top, S.elow)) + "): " + C.map(function (Ln) { return Ln.c.name + " ×" + Ln.sc.toFixed(2); }).join(", ") + ". Your scenario, saved on this device only: not a forecast. Past cycles are weekly readings, " + lvN + " levels.";
+      else hn.textContent = "Each past cycle is moved in time so its " + HCMP_A[a0] + " falls on this cycle's (" + fdy(an) + (a0 === "low" ? ", the low so far" : "") + "): " +
+        C.map(function (Ln) { return Ln.c.name + " " + (Ln.off >= 0 ? "+" : "−") + Math.abs(Ln.off).toLocaleString("en-US") + " days"; }).join(", ") + ". Past cycles are weekly readings, " + lvN + " levels. Only three past cycles, and they overlap: a guide, not a forecast.";
+    }
   }
   function histPointer(e) {
-    var G = S.hgeo; if (!G || !G.pts.length) return;
+    var G = S.hgeo; if (!G || hz) return;
     var r = $("hist").getBoundingClientRect(), x = e.clientX - r.left;
     if (x < G.ml - 10 || x > G.ml + G.iw + 10) { hideHistTip(); return; }
-    var best = null, bd = 1e9;
+    var xday = hzDate(x), best = null, bd = 1e9;
     G.pts.forEach(function (p) { var dx = Math.abs(G.X(p.d) - x); if (dx < bd) { bd = dx; best = p; } });
-    if (!best) return;
-    var px = G.X(best.d), py = G.Y(best.s), xh = document.getElementById("xh"), xd = document.getElementById("xd");
-    xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.style.display = ""; xd.setAttribute("cx", px); xd.setAttribute("cy", py); xd.style.display = "";
-    var tip = $("tip"), lowTxt = best.lo && best.lo < best.p && best.sl - best.s >= 0.5;
-    tip.innerHTML = '<span class="muted">' + (best.wk ? "Week to " : "") + fdy(best.d) + (best.live ? " · today so far" : best.wk ? "" : " (UTC)") + "</span>" +
-      "<span>" + (best.live ? "Live" : "Close") + ' <b class="mono">' + Math.round(best.s) + "</b> · " + bandName(best.s) + (best.p ? ' · <span class="mono">' + usd(best.p) + "</span>" : "") + "</span>" +
-      (lowTxt ? "<span>At the " + (best.wk ? "week's" : "day's") + ' low <b class="mono">' + Math.round(best.sl) + "</b> · " + bandName(best.sl) + ' · <span class="mono">' + usd(best.lo) + "</span></span>" : "");
-    tip.style.display = "flex";
+    if (best && G.C.length && Math.abs(daysBetween(best.d, xday)) > (best.wk ? 8 : 4)) best = null;
+    if (!best && !G.C.length) { hideHistTip(); return; }
+    var day = best ? best.d : xday, px = G.X(day), xh = document.getElementById("xh"), xd = document.getElementById("xd"), xb = document.getElementById("xb"), xcd = document.getElementById("xcd");
+    xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.style.display = "";
+    if (best) { xd.setAttribute("cx", px); xd.setAttribute("cy", G.Y(best.s)); xd.style.display = ""; } else xd.style.display = "none";
+    if (xb) { if (best && S.hlay.bi && best.bi != null) { xb.setAttribute("cx", px); xb.setAttribute("cy", G.Y(best.bi)); xb.style.display = ""; } else xb.style.display = "none"; }
+    var h = "";
+    if (best) {
+      var lowTxt = S.hlay.band && best.lo && best.lo < best.p && best.sl - best.s >= 0.5;
+      h += '<span class="muted">' + (best.wk ? "Week to " : "") + fdy(best.d) + (best.live ? " · today so far" : best.wk ? "" : " (UTC)") + "</span>" +
+        '<span><i class="cyc-k" style="background:var(--accent)"></i>' + (best.live ? "Live" : "Close") + ' <b class="mono">' + Math.round(best.s) + "</b> · " + bandName(best.s) + (best.p ? ' · <span class="mono">' + usd(best.p) + "</span>" : "") + "</span>" +
+        (lowTxt ? "<span>At the " + (best.wk ? "week's" : "day's") + ' low <b class="mono">' + Math.round(best.sl) + "</b> · " + bandName(best.sl) + ' · <span class="mono">' + usd(best.lo) + "</span></span>" : "") +
+        (S.hlay.bi && best.bi != null ? '<span>Bottom in? <b class="mono">' + Math.round(best.bi) + "</b> · " + biName(best.bi) + "</span>" : "");
+    } else h += '<span class="muted">' + fdy(day) + (day > utcToday() ? " · after today" : "") + "</span>";
+    if (G.C.length && G.an) {
+      var dA = daysBetween(G.an, day), dots = xcd ? xcd.querySelectorAll("circle") : [], vals = [];
+      h += '<span class="muted hc-h">Past cycles · ' + (dA === 0 ? "day of the " : Math.abs(dA) + " days " + (dA > 0 ? "after" : "before") + " the ") + HCMP_A[S.hcmp.a] + "</span>";
+      G.C.forEach(function (Ln, i) {
+        var v = hcAt(Ln.pts, day, Ln.tol), dot = dots[i], c = Ln.c, od = Ln.toPast(day);
+        if (v == null) { if (dot) dot.style.display = "none"; return; }
+        vals.push(v);
+        if (dot) { dot.setAttribute("cx", px.toFixed(1)); dot.setAttribute("cy", G.Y(v).toFixed(1)); dot.style.display = ""; }
+        var q = hcNear(Ln.pts, day, 8 * Math.max(1, Ln.sc)), ex = "";
+        if (q && q.p) ex = od < c.top ? "before its top" : "−" + Math.abs((q.p / c.topP - 1) * 100).toFixed(0) + "% from its top · " +
+          (od < c.low ? "low " + Math.max(1, Math.round(daysBetween(od, c.low) / 7)) + " wk later, " + Math.abs((c.lowP / q.p - 1) * 100).toFixed(0) + "% lower" : Math.round(daysBetween(c.low, od) / 7) + " wk after its low");
+        h += '<span><i class="cyc-k" style="background:' + CYC_COL[c.id] + '"></i>' + esc(c.name) + ' <b class="mono">' + Math.round(v) + "</b> · " + bandName(v) + "</span>" +
+          '<span class="hc-x muted">' + fdy(od) + (ex ? " · " + ex : "") + "</span>";
+      });
+      if (vals.length > 1) h += '<span class="muted">Past range ' + Math.round(Math.min.apply(null, vals)) + "–" + Math.round(Math.max.apply(null, vals)) + " · median " + Math.round(hcMed(vals)) + "</span>";
+      if (xcd) xcd.style.display = "";
+    }
+    var tip = $("tip"); tip.innerHTML = h; tip.style.display = "flex";
     var tw = tip.offsetWidth, left = px + 12; if (left + tw > G.W) left = px - tw - 12;
     tip.style.left = Math.max(0, left) + "px"; tip.style.top = "8px";
   }
-  function hideHistTip() { $("tip").style.display = "none"; var xh = document.getElementById("xh"), xd = document.getElementById("xd"); if (xh) xh.style.display = "none"; if (xd) xd.style.display = "none"; }
+  // drag across the chart (mouse) to zoom in; double-click, a range button or Reset zoom goes back
+  var hz = null;
+  function hzDate(px) { var G = S.hgeo, f = Math.max(0, Math.min(1, (px - G.ml) / G.iw)); return new Date(G.t0 + f * (G.t1 - G.t0)).toISOString().slice(0, 10); }
+  function hzDown(e) {
+    if (e.pointerType !== "mouse" || e.button !== 0 || !S.hgeo) return;
+    var r = $("hist").getBoundingClientRect(), x = e.clientX - r.left, G = S.hgeo; if (x < G.ml || x > G.ml + G.iw) return;
+    hz = { x0: x, x1: x, on: false };
+    try { $("hist").setPointerCapture(e.pointerId); } catch (er) {}
+  }
+  function hzMove(e) {
+    if (!hz) return;
+    var r = $("hist").getBoundingClientRect(), G = S.hgeo; hz.x1 = Math.max(G.ml, Math.min(G.ml + G.iw, e.clientX - r.left));
+    if (!hz.on && Math.abs(hz.x1 - hz.x0) > 6) { hz.on = true; hideHistTip(); }
+    var sel = document.getElementById("hsel"); if (!sel || !hz.on) return;
+    sel.setAttribute("x", Math.min(hz.x0, hz.x1)); sel.setAttribute("width", Math.abs(hz.x1 - hz.x0)); sel.style.display = "";
+  }
+  function hzUp() {
+    if (!hz) return; var z = hz; hz = null;
+    var sel = document.getElementById("hsel"); if (sel) sel.style.display = "none";
+    if (!z.on) return;
+    var a = hzDate(Math.min(z.x0, z.x1)), b = hzDate(Math.max(z.x0, z.x1));
+    if (daysBetween(a, b) < 7) return;
+    S.hzoom = [a, b]; renderHistory();
+  }
+  function hzReset() { if (!S.hzoom) return; S.hzoom = null; renderHistory(); }
+  function hideHistTip() { $("tip").style.display = "none"; ["xh", "xd", "xb", "xcd"].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.display = "none"; }); }
 
   // ---------- signals: heat / numbers / line ----------
   var VIEWS = ["heat", "num", "line"], VNAME = { heat: "heat map", num: "numbers", line: "line" };
@@ -936,22 +1178,49 @@
   S.sigAll = sget("bbm.sigview") || "heat"; if (VIEWS.indexOf(S.sigAll) < 0) S.sigAll = "heat";
   try { S.sigRows = JSON.parse(sget("bbm.sigrows") || "{}") || {}; } catch (e) { S.sigRows = {}; }
   function viewOf(k) { return S.sigRows[k] || S.sigAll; }
-  // 14 daily closes (UTC days) and the live column. Readings shown are live.
+  // 14 or 30 daily closes (UTC days), or 13 weekly closes for 90 days, and the live column. Readings shown are live.
+  // the same three groups as the method page
+  var SIG_GRP = [
+    { k: "cost", name: "Cost basis and valuation", note: "is price below what holders paid?", ks: ["cvdd", "mvrv", "lth", "bal"] },
+    { k: "stress", name: "Capitulation and stress", note: "selling at a loss, and how wide the pain is", ks: ["sopr", "loss", "lev", "puell", "sth", "fg", "hash", "rr"] },
+    { k: "trend", name: "Trend and cycle", note: "long-run trend, and time since the top", ks: ["w200", "pi", "time", "mayer"] }
+  ];
+  function sigCols(end) { var wk = S.sigN === 90, n = wk ? 13 : S.sigN, st = wk ? 7 : 1, cols = []; for (var i = n - 1; i >= 0; i--) cols.push(addDays(end, -i * st)); return cols; }
   function sigRowsData() {
     var d = S.latest, cols = [], pc, byDate = {}, P = liveP(), lraw = P ? liveRaw(d, P) : (S.mode === "live" && S.base ? rowRaw(S.base) : d.raw || {});
     if (S.mode === "live" && S.dr) {
       var end = S.base.d; S.dr.forEach(function (o) { if (!o.live) byDate[o.d] = o; });
-      for (var i = 13; i >= 0; i--) cols.push(addDays(end, -i));
+      cols = sigCols(end);
       pc = cols.map(function (c) { return byDate[c] ? histParts(byDate[c]) : null; });
     } else {
       var e2 = d.date; (S.recs || []).forEach(function (x) { byDate[x.date] = x; });
-      for (var k = 13; k >= 0; k--) cols.push(addDays(e2, -k));
+      cols = sigCols(e2);
       pc = cols.map(function (c) { return byDate[c] ? parts(recDoc(byDate[c])) : null; });
     }
     var rows = [{ k: "tot", name: "Value score", w: "", read: String(Math.round(P ? scoreAt(P) : closeParts().total)), vals: pc.map(function (p) { return p ? p.total : null; }), tot: true }];
     IND.forEach(function (ind) { rows.push({ k: ind.k, name: ind.name, w: String(ind.w), read: ind.read(lraw), vals: pc.map(function (p) { return p ? p.p[ind.k] : null; }) }); });
-    return { cols: cols, rows: rows, miss: cols.filter(function (c) { return !byDate[c]; }) };
+    return { cols: cols, rows: rows, wk: S.sigN === 90, miss: cols.filter(function (c) { return !byDate[c]; }) };
   }
+  // order the signal rows: by weight (the default), by live mark, by change over the view, or grouped by type
+  function sigOrder(D, lv) {
+    var tot = D.rows[0], rest = D.rows.slice(1);
+    rest.forEach(function (r) {
+      var vs = r.vals.concat([lv[r.k]]).filter(function (v) { return v != null; });
+      r.mk = lv[r.k] != null ? lv[r.k] : vs.length ? vs[vs.length - 1] : null;
+      r.chg = vs.length > 1 ? vs[vs.length - 1] - vs[0] : null;
+    });
+    var out = [{ row: tot }];
+    if (S.sigSort === "g") {
+      SIG_GRP.forEach(function (gp) { out.push({ grp: gp }); rest.filter(function (r) { return gp.ks.indexOf(r.k) >= 0; }).forEach(function (r) { out.push({ row: r }); }); });
+      return out;
+    }
+    var srt = rest.slice();
+    if (S.sigSort === "m") srt.sort(function (a, b) { return (b.mk == null ? -1 : b.mk) - (a.mk == null ? -1 : a.mk); });
+    else if (S.sigSort === "c") srt.sort(function (a, b) { return (b.chg == null ? -1 : Math.abs(b.chg)) - (a.chg == null ? -1 : Math.abs(a.chg)); });
+    srt.forEach(function (r) { out.push({ row: r }); });
+    return out;
+  }
+  var CICON = '<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><polyline points="1,3 5,8 9,6 15,10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><polyline points="1,9 5,4 9,5 15,2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function fillGaps(vals) {
     var out = vals.slice();
     for (var i = 0; i < out.length; i++) {
@@ -978,7 +1247,7 @@
       var lvv = f[n - 1], lbg = lvv == null ? css("--surf2") : smoothCol(lvv);
       return '<div class="viz heat" data-k="' + row.k + '"><div class="grad" style="background:linear-gradient(to right,' + stops.join(",") + ')"></div><div class="lvmark" data-live="' + row.k + '" style="background:' + lbg + ";color:" + txtOn(lvv == null ? css("--surf2") : bandCol(lvv)) + '">' + (lvv == null ? "" : Math.round(lvv)) + "</div></div>";
     }
-    // line: each row scaled to its own 14-day range so the shape is easy to read
+    // line: each row scaled to its own range in this view so the shape is easy to read
     var idx = [], present = [];
     all.forEach(function (v, i) { if (v != null) { idx.push(i); present.push(v); } });
     if (!present.length) return '<div class="viz line" data-k="' + row.k + '"><span class="lval">—</span></div>';
@@ -1005,24 +1274,31 @@
   }
   function renderSignals() {
     if (!S.latest) return;
-    var D = sigRowsData(), lv = liveVals(liveP()), end = D.cols[13];
+    var D = sigRowsData(), lv = liveVals(liveP()), nc = D.cols.length, end = D.cols[nc - 1];
     S.sigD = D;
-    var h = '<div class="h l">Signal · ' + MON[+end.slice(5, 7) - 1] + '</div><div class="h">wt</div><div class="h" style="text-align:right">reading</div>';
-    D.cols.forEach(function (c, i) { h += '<div class="h' + (i === 13 ? " now" : "") + '">' + (+c.slice(8, 10)) + "</div>"; });
+    var h = '<div class="h l">Signal · ' + (D.wk ? "weekly" : MON[+end.slice(5, 7) - 1]) + '</div><div class="h">wt</div><div class="h" style="text-align:right">reading</div>';
+    D.cols.forEach(function (c, i) { h += '<div class="h' + (i === nc - 1 ? " now" : "") + '">' + (D.wk ? fd(c).replace(" ", "<br>") : (+c.slice(8, 10))) + "</div>"; });
     h += '<div class="h now">Live</div>';
-    D.rows.forEach(function (row, ri) {
-      var mode = viewOf(row.k), ovr = !!S.sigRows[row.k];
+    sigOrder(D, lv).forEach(function (it) {
+      if (it.grp) { h += '<div class="grp"><span><b>' + esc(it.grp.name) + "</b> " + esc(it.grp.note) + "</span></div>"; return; }
+      var row = it.row, mode = viewOf(row.k), ovr = !!S.sigRows[row.k];
       var nx = VIEWS[(VIEWS.indexOf(mode) + 1) % 3];
-      h += '<div class="nm' + (row.tot ? " tot" : "") + '"><span class="t"><span class="tip" tabindex="0" data-tipk="' + (row.tot ? "score" : "ind-" + row.k) + '">' + esc(row.name) + '</span></span><button type="button" class="vbtn' + (ovr ? " ovr" : "") + '" data-row="' + row.k + '" data-nocap aria-label="' + esc(row.name) + ": showing " + VNAME[mode] + ". Change to " + VNAME[nx] + '" title="Showing ' + VNAME[mode] + ". Click for " + VNAME[nx] + '">' + VICON[mode] + "</button></div>";
+      var chg = S.sigSort === "c" && row.chg != null ? '<span class="chg mono" title="Change over this view">' + (row.chg >= 0.5 ? "+" : row.chg <= -0.5 ? "−" : "") + Math.abs(Math.round(row.chg)) + "</span>" : "";
+      h += '<div class="nm' + (row.tot ? " tot" : "") + '"><span class="t"><span class="tip" tabindex="0" data-tipk="' + (row.tot ? "score" : "ind-" + row.k) + '">' + esc(row.name) + "</span></span>" + chg +
+        '<button type="button" class="vbtn cbtn" data-cyc="' + row.k + '" data-nocap aria-label="' + esc(row.name) + ': compare past cycles" title="' + (row.tot ? "See the value score against past cycles on Value history" : "See this across past cycles") + '">' + CICON + "</button>" +
+        '<button type="button" class="vbtn' + (ovr ? " ovr" : "") + '" data-row="' + row.k + '" data-nocap aria-label="' + esc(row.name) + ": showing " + VNAME[mode] + ". Change to " + VNAME[nx] + '" title="Showing ' + VNAME[mode] + ". Click for " + VNAME[nx] + '">' + VICON[mode] + "</button></div>";
       h += '<div class="w">' + esc(row.w) + '</div><div class="rd"' + (row.tot ? ' style="font-weight:700"' : "") + ">" + esc(row.read) + "</div>";
       h += vizHtml(row, mode, lv[row.k]);
       if (row.tot) h += '<div class="sep"></div>';
     });
-    $("sig").innerHTML = h;
+    var sg = $("sig"); sg.innerHTML = h; sg.style.setProperty("--nc", nc + 1); sg.classList.toggle("wk", D.wk); sg.classList.toggle("n30", S.sigN === 30);
+    Array.prototype.forEach.call(document.querySelectorAll("#sig-n button"), function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-n") === S.sigN ? "true" : "false"); });
+    var ss = $("sig-sort"); if (ss) ss.value = S.sigSort;
+    var tb = $("tab-btn-d14"); if (tb) tb.textContent = "Last " + S.sigN + " days";
     Array.prototype.forEach.call(document.querySelectorAll("#sig-all button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === S.sigAll ? "true" : "false"); });
     var libD = S.base && S.base.libD, note = "";
     if (S.mode === "live") {
-      note = "Each column is the daily close (UTC), worked out from the sources in your browser. The reading column and the Live column use the live price. ";
+      note = (D.wk ? "Each column is one daily close (UTC) a week apart, the last one on " + fd(end) + ". " : "Each column is the daily close (UTC). ") + "Worked out from the sources in your browser. The reading column and the Live column use the live price. ";
       if (libD && libD < S.base.d) note += "LookIntoBitcoin lines (holder costs, CVDD, balanced price, addresses in loss, SOPR, reserve risk) are to " + fd(libD) + "; later columns divide them into each day's price. ";
     } else note = !S.src.cm ? "Live data still loading: for now the columns are the daily task's readings. " : "Live sources not reached: columns are the daily task's readings, with price-linked signals moved to the price each reading recorded. ";
     var snT = (D.miss.length ? "No reading on " + D.miss.map(fd).join(", ") + ": the heat map and line blend across the gap. " : "") + note + "Scores use " + (S.lv === "adj" ? "small-cycle" : "classic") + " levels.";
@@ -1047,6 +1323,21 @@
     });
   }
   $("sig").addEventListener("click", function (e) {
+    var cb = e.target.closest(".cbtn");
+    if (cb) {
+      var ck = cb.getAttribute("data-cyc");
+      if (ck === "tot") {
+        S.hcmp.on = 1; sset("bbm.hcmp", JSON.stringify(S.hcmp)); S.hzoom = null; syncHc(); renderHistory();
+        var hc = document.querySelector('[data-card="hist"]');
+        if (hc) { var fb = hc.getAttribute("data-st") && hc.getAttribute("data-st") !== "full" ? hc.querySelector('.cst button[data-v="full"]') : null; if (fb) fb.click(); if (hc.scrollIntoView) hc.scrollIntoView({ block: "start", behavior: "smooth" }); }
+        return;
+      }
+      S.cycM = "s:" + ck; sset("bbm.cycm", S.cycM);
+      S.tab = "cyc"; sset("bbm.tab", "cyc"); renderTabs();
+      var tp = $("tab-cyc"); if (tp && tp.scrollIntoView) tp.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      var bc = $("tab-btn-cyc"); if (bc) bc.focus({ preventScroll: true });
+      return;
+    }
     var b = e.target.closest(".vbtn"); if (!b) return;
     var k = b.getAttribute("data-row"), cur = viewOf(k), nx = VIEWS[(VIEWS.indexOf(cur) + 1) % 3];
     if (nx === S.sigAll) delete S.sigRows[k]; else S.sigRows[k] = nx;
@@ -1056,12 +1347,14 @@
   });
   $("sig").addEventListener("mousemove", function (e) {
     var v = e.target.closest && e.target.closest(".viz"); if (!v || !S.sigD) return;
-    var r = v.getBoundingClientRect(), i = Math.min(14, Math.max(0, Math.floor((e.clientX - r.left) / r.width * 15)));
+    var nc = S.sigD.cols.length, r = v.getBoundingClientRect(), i = Math.min(nc, Math.max(0, Math.floor((e.clientX - r.left) / r.width * (nc + 1))));
     var row = S.sigD.rows.filter(function (x) { return x.k === v.getAttribute("data-k"); })[0]; if (!row) return;
-    var val = i === 14 ? liveVals(liveP())[row.k] : row.vals[i];
-    v.setAttribute("data-tip", "<span class='tt-h'>" + esc(row.name) + "</span>" + (i === 14 ? "Live" : fd(S.sigD.cols[i])) + ": <b>" + (val == null ? "no reading" : Math.round(val) + " · " + bandName(val)) + "</b>" + (v.getAttribute("data-lo") ? "<span class='tt-m'>Line scaled to this signal's 14-day range: " + v.getAttribute("data-lo") + "–" + v.getAttribute("data-hi") + ".</span>" : ""));
+    var val = i === nc ? liveVals(liveP())[row.k] : row.vals[i];
+    v.setAttribute("data-tip", "<span class='tt-h'>" + esc(row.name) + "</span>" + (i === nc ? "Live" : fdy(S.sigD.cols[i])) + ": <b>" + (val == null ? "no reading" : Math.round(val) + " · " + bandName(val)) + "</b>" + (v.getAttribute("data-lo") ? "<span class='tt-m'>Line scaled to this signal's range in this view: " + v.getAttribute("data-lo") + "–" + v.getAttribute("data-hi") + ".</span>" : ""));
     showTip(v);
   });
+  $("sig-n").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.sigN = +b.getAttribute("data-n"); sset("bbm.sign", String(S.sigN)); renderSignals(); });
+  $("sig-sort").addEventListener("change", function () { S.sigSort = this.value; sset("bbm.sigsort", S.sigSort); renderSignals(); });
   $("sig-all").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     S.sigAll = b.getAttribute("data-v"); S.sigRows = {};
@@ -1364,31 +1657,43 @@
   CONF.forEach(function (c) { TIPS["conf-" + c.k] = "<span class='tt-h'>" + esc(c.name) + "</span>" + esc(c.tip); });
 
   // ---------- cheap windows ----------
-  // A window runs from the first close with Value at or above the line to the last one. A gap below the line shorter than
-  // the gap setting does not end it. Settings (line, gap, past-cycle data) are kept in this browser.
+  // A window starts on the first close with Value at or above the start line. It holds while closes stay at or above the
+  // end line (the start line, unless set lower). It ends after the gap setting with no close at or above the end line.
+  // Settings (lines, gap, past-cycle data, how past windows line up) are kept in this browser.
+  var CW_DEF = { thr: 60, end: 60, gap: 12, past: "daily", al: "start" };
+  var CW_PRE = { strict: { thr: 75, gap: 4 }, def: { thr: 60, gap: 12 }, loose: { thr: 50, gap: 16 } };
   S.cwc = (function () {
-    var d = { thr: 60, gap: 12, past: "daily" };
-    try { var o = JSON.parse(sget("bbm.cw") || "null"); if (o) { d.thr = Math.max(40, Math.min(90, Math.round(+o.thr / 5) * 5 || 60)); d.gap = Math.max(1, Math.min(26, Math.round(+o.gap) || 12)); d.past = o.past === "weekly" ? "weekly" : "daily"; } } catch (e) {}
+    var d = JSON.parse(JSON.stringify(CW_DEF));
+    try {
+      var o = JSON.parse(sget("bbm.cw") || "null");
+      if (o) {
+        d.thr = Math.max(40, Math.min(90, Math.round(+o.thr / 5) * 5 || 60)); d.gap = Math.max(1, Math.min(26, Math.round(+o.gap) || 12)); d.past = o.past === "weekly" ? "weekly" : "daily";
+        d.end = o.end == null ? d.thr : Math.max(30, Math.min(d.thr, Math.round(+o.end / 5) * 5 || d.thr)); d.al = o.al === "low" ? "low" : "start";
+      }
+    } catch (e) {}
     return d;
   })();
-  function cwFind(rows, mode, thr, gapD) {
-    var ws = [], cur = null;
+  function cwFind(rows, mode, thr, gapD, endL) {
+    var ws = [], cur = null; if (endL == null || endL > thr) endL = thr;
     rows.forEach(function (o) {
-      var v = histVal(o, mode); if (v == null || v < thr) return;
-      if (cur && daysBetween(cur.last, o.d) <= gapD) cur.last = o.d;
-      else { cur = { start: o.d, p0: o.p, last: o.d }; ws.push(cur); }
+      var v = histVal(o, mode); if (v == null || v < endL) return;
+      if (cur && daysBetween(cur.last, o.d) <= gapD) { cur.last = o.d; return; }
+      if (v >= thr) { cur = { start: o.d, p0: o.p, last: o.d }; ws.push(cur); }
     });
     return ws;
   }
-  // one cell per week from the start: the highest close in that week
+  // one cell per week from the start: the highest close in that week; meta keeps that close, the week's last close and low
   function cwCells(w, rows, mode, endD) {
-    var n = Math.floor(daysBetween(w.start, endD) / 7) + 1, a = [], i;
-    for (i = 0; i < n; i++) a.push(null);
+    var n = Math.floor(daysBetween(w.start, endD) / 7) + 1, a = [], meta = [], i;
+    for (i = 0; i < n; i++) { a.push(null); meta.push(null); }
     rows.forEach(function (o) {
       if (o.d < w.start || o.d > endD) return;
-      var k = Math.floor(daysBetween(w.start, o.d) / 7), v = histVal(o, mode);
-      if (v != null && (a[k] == null || v > a[k])) a[k] = v;
+      var k = Math.floor(daysBetween(w.start, o.d) / 7), v = histVal(o, mode), lo = o.lo != null ? Math.min(o.lo, o.p) : o.p;
+      var mt = meta[k] || (meta[k] = { cd: o.d, cp: o.p, lo: lo, n: 0 });
+      mt.n++; if (o.d >= mt.cd) { mt.cd = o.d; mt.cp = o.p; } if (lo < mt.lo) mt.lo = lo;
+      if (v != null && (a[k] == null || v > a[k])) { a[k] = v; mt.vd = o.d; mt.vp = o.p; }
     });
+    w.meta = meta;
     return a;
   }
   // Past cycles, day by day: Coin Metrics daily data for the price-based signals; LookIntoBitcoin lines (weekly before
@@ -1434,13 +1739,13 @@
   function cheapWindows(mode) {
     if (!S.hist) return null;
     mode = mode || S.lv;
-    var cf = S.cwc, thr = cf.thr, gapD = cf.gap * 7, rows = S.hist.rows, today = utcToday();
-    var out = { past: [], now: [], thr: thr, gap: cf.gap, basis: "weekly" };
+    var cf = S.cwc, thr = cf.thr, endL = Math.min(cf.end == null ? thr : cf.end, thr), gapD = cf.gap * 7, rows = S.hist.rows, today = utcToday();
+    var out = { past: [], now: [], thr: thr, end: endL, gap: cf.gap, basis: "weekly" };
     CYCLES.forEach(function (c) {
       var end = c.low ? addDays(c.low, 365) : today, rs = null;
       if (c.low && cf.past === "daily") { rs = pastDaily(c); if (rs) out.basis = "daily"; }
       if (!rs) rs = rows.filter(function (o) { return o.d >= c.top && o.d <= end; });
-      var ws = cwFind(rs, mode, thr, gapD);
+      var ws = cwFind(rs, mode, thr, gapD, endL);
       if (c.low) {
         // the window around the cycle low (else the first one)
         var w = ws.filter(function (x) { return x.start <= c.low && addDays(x.last, 7) >= c.low; })[0] || ws.filter(function (x) { return x.start <= c.low; }).pop() || ws[0];
@@ -1470,7 +1775,8 @@
   }
   TIPS.cw = function () {
     var c = S.cwc;
-    return "<span class='tt-h'>Cheap window</span>The weeks from the first close with Value " + c.thr + "+ to the last one. A gap below " + c.thr + " of up to " + c.gap + " week" + (c.gap > 1 ? "s" : "") + " does not end a window. <b>Fell after</b> is the fall from that first close to the lowest price after it (for past cycles, the final low). The score can stop saying Cheap before the low is in: in 2022 it was below 60 for three weeks in August, three months before the November low. With three past cycles, compare them. Do not read them as a countdown." +
+    var e = Math.min(c.end == null ? c.thr : c.end, c.thr);
+    return "<span class='tt-h'>Cheap window</span>The weeks from the first close with Value " + c.thr + "+ " + (e < c.thr ? "while closes stay at " + e + "+. A gap below " + e : "to the last one. A gap below " + c.thr) + " of up to " + c.gap + " week" + (c.gap > 1 ? "s" : "") + " does not end a window. <b>Fell after</b> is the fall from that first close to the lowest price after it (for past cycles, the final low). The score can stop saying Cheap before the low is in: in 2022 it was below 60 for three weeks in August, three months before the November low. With three past cycles, compare them. Do not read them as a countdown." +
       "<span class='tt-m'>Past cycles: " + (c.past === "daily" ? "daily closes, rebuilt from Coin Metrics daily data and the weekly LookIntoBitcoin lines (drawn straight between weekly readings). For 2014–15 the 200-week average also comes from the weekly readings, because the daily data starts in 2013" : "one reading a week (Monday close), as in the backtest") + ", from the top to one year after the low. This cycle: daily closes. A week counts as cheap if any close in it was " + c.thr + "+. Uses the levels selected (small-cycle or classic). Change the rules with Settings.</span>";
   };
   function cwPct(v) { return v == null ? "—" : v > -0.05 ? "0%" : "−" + Math.abs(v).toFixed(0) + "%"; }
@@ -1478,27 +1784,33 @@
     var el = $("cw"); if (!el) return;
     var W = cheapWindows(); S.cw = W;
     var cf = S.cwc, sub = $("cw-sub");
-    if (sub) sub.textContent = "Value " + cf.thr + "+ · ends after " + cf.gap + " wk below · past cycles " + (W && W.basis === "daily" ? "daily" : "weekly") + " · " + (S.lv === "adj" ? "small-cycle" : "classic") + " levels";
+    if (sub) sub.textContent = "Starts at Value " + cf.thr + (W && W.end < cf.thr ? " · holds at " + W.end + "+" : "") + " · ends after " + cf.gap + " wk below · past cycles " + (W && W.basis === "daily" ? "daily" : "weekly") + " · " + (S.lv === "adj" ? "small-cycle" : "classic") + " levels";
     if (!W || !W.past.length) { el.innerHTML = '<p class="sub" style="margin:0">Loading the history…</p>'; return; }
-    var today = utcToday(), cur = W.cur, last = W.now[W.now.length - 1], thr = W.thr;
-    var rows = W.past.map(function (w) { return { w: w, lab: w.cyc.low.slice(0, 4) }; });
-    W.now.forEach(function (w) { rows.push({ w: w, lab: w.on ? "Now" : MON[+w.start.slice(5, 7) - 1] + " ’" + w.start.slice(2, 4) }); });
-    var maxW = Math.max(20, Math.max.apply(null, rows.map(function (r) { return r.w.weeks || 0; })));
+    var today = utcToday(), cur = W.cur, last = W.now[W.now.length - 1], thr = W.thr, endL = W.end, byLow = cf.al === "low";
+    var rows = W.past.map(function (w) { return { w: w, lab: w.cyc.low.slice(0, 4), id: w.cyc.id }; });
+    W.now.forEach(function (w) { rows.push({ w: w, lab: w.on ? "Now" : MON[+w.start.slice(5, 7) - 1] + " ’" + w.start.slice(2, 4), id: "now" }); });
+    // line up by the week of the low: pad each row so the lows sit in one column
+    rows.forEach(function (r) { r.li = r.w.none || r.w.lowWk == null || r.w.lowWk > r.w.cells.length ? null : r.w.lowWk - 1; });
+    var maxL = 0; if (byLow) rows.forEach(function (r) { if (r.li != null && r.li > maxL) maxL = r.li; });
+    rows.forEach(function (r) { r.pad = byLow && r.li != null ? maxL - r.li : 0; });
+    var maxW = Math.max(20, Math.max.apply(null, rows.map(function (r) { return (r.w.weeks || 0) + r.pad; })));
+    S.cwRows = rows;
     var head;
-    if (cur) head = '<b class="cw-wk">Week ' + cur.weeks + '</b><span>of this cheap window · since ' + fd(cur.start) + (cur.last < addDays(today, -1) ? " · last close at " + thr + "+ on " + fd(cur.last) : "") + "</span>";
-    else if (last) head = '<b class="cw-wk cw-no">Not in a cheap window</b><span>The last one ended ' + fdy(addDays(last.last, W.gap * 7 + 1)) + " (last close at " + thr + "+ on " + fd(last.last) + ")</span>";
+    if (cur) head = '<b class="cw-wk">Week ' + cur.weeks + '</b><span>of this cheap window · since ' + fd(cur.start) + (cur.last < addDays(today, -1) ? " · last close at " + endL + "+ on " + fd(cur.last) : "") + "</span>";
+    else if (last) head = '<b class="cw-wk cw-no">Not in a cheap window</b><span>The last one ended ' + fdy(addDays(last.last, W.gap * 7 + 1)) + " (last close at " + endL + "+ on " + fd(last.last) + ")</span>";
     else head = '<b class="cw-wk cw-no">No cheap window yet</b><span>No close at ' + thr + "+ in this bear market</span>";
     var h = '<div class="cw-now">' + head + "</div>";
-    h += '<div class="cw-t"><div class="cw-r cw-hd"><span></span><span>Week by week</span><span class="r">Lasted</span><span class="r">Fell after</span></div>';
-    rows.forEach(function (r) {
+    h += '<div class="cw-t' + (byLow ? " by-low" : "") + '"><div class="cw-r cw-hd"><span></span><span>Week by week' + (byLow ? ", lined up at the week of the low" : "") + '</span><span class="r">Lasted</span><span class="r">Fell after</span></div>';
+    rows.forEach(function (r, ri) {
       var w = r.w, now = !w.cyc.low;
-      if (w.none) { h += '<div class="cw-r"><span class="cw-l">' + esc(r.lab) + '</span><span class="cw-none">No close at ' + thr + "+ in this bear market</span><span class=\"r mono\">—</span><span class=\"r mono\">—</span></div>"; return; }
+      if (w.none) { h += '<div class="cw-r"><span class="cw-l">' + cycSw(r.id || "now", 14) + esc(r.lab) + '</span><span class="cw-none">No close at ' + thr + "+ in this bear market</span><span class=\"r mono\">—</span><span class=\"r mono\">—</span></div>"; return; }
       var cells = "";
+      for (var pi = 0; pi < r.pad; pi++) cells += '<i class="pad"></i>';
       w.cells.forEach(function (v, i) {
-        var cls = v == null ? "na" : v >= thr ? "ch" : "";
+        var cls = v == null ? "na" : v >= thr ? "ch" : v >= endL ? "hd" : "";
         if (w.lowWk === i + 1) cls += " low";
         if (w.on && i === w.cells.length - 1) cls += " cur";
-        cells += '<i class="' + cls + '"' + (v != null && v >= thr ? ' style="background:' + bandCol(v) + '"' : "") + "></i>";
+        cells += '<i class="' + cls + '" data-r="' + ri + '" data-i="' + i + '"' + (v != null && v >= endL ? ' style="background:' + bandCol(v) + '"' : "") + "></i>";
       });
       var cheapN = w.cells.filter(function (v) { return v != null && v >= thr; }).length;
       var tip = "<span class='tt-h'>" + (now ? (w.on ? "This cheap window" : "Earlier window, this bear market") : esc(w.cyc.name) + " bear market") + "</span>" +
@@ -1506,35 +1818,58 @@
         "<br>First close at " + thr + "+: <b>" + usd(w.p0) + "</b> (" + fd(w.start) + ")." +
         (now ? "<br>Lowest price since: <b>" + usd(w.lowP) + "</b>" + (w.lowD ? " (" + fd(w.lowD) + ")" : "") + ", " + (w.fall < -0.05 ? Math.abs(w.fall).toFixed(1) + "% lower so far." : "no lower so far.")
           : w.lowFirst ? "<br>The cycle low (" + usd(w.lowP) + ", " + fdy(w.lowD) + ") came " + Math.round(daysBetween(w.lowD, w.start) / 7) + " weeks before this window began."
-          : "<br>Cycle low: <b>" + usd(w.lowP) + "</b> on " + fdy(w.lowD) + ", week " + w.lowWk + " of the window: " + Math.abs(w.fall).toFixed(1) + "% below the first close at " + thr + "+.");
-      h += '<div class="cw-r' + (w.on ? " on" : "") + '" tabindex="0" data-tip="' + attrHtml(tip) + '"><span class="cw-l">' + esc(r.lab) + '</span><span class="cw-s" style="--n:' + maxW + '">' + cells + '</span><span class="r mono">' + (w.on ? "wk " + w.weeks : w.weeks + " wk") + '</span><span class="r mono">' + (w.lowFirst ? "low first" : cwPct(w.fall)) + (now ? '<small class="muted">so far</small>' : "") + "</span></div>";
+          : "<br>Cycle low: <b>" + usd(w.lowP) + "</b> on " + fdy(w.lowD) + ", week " + w.lowWk + " of the window: " + Math.abs(w.fall).toFixed(1) + "% below the first close at " + thr + "+.") +
+        "<span class='tt-m'>Hover a square for that week.</span>";
+      h += '<div class="cw-r' + (w.on ? " on" : "") + '" tabindex="0" data-tip="' + attrHtml(tip) + '"><span class="cw-l">' + cycSw(r.id || "now", 14) + esc(r.lab) + '</span><span class="cw-s" style="--n:' + maxW + '">' + cells + '</span><span class="r mono">' + (w.on ? "wk " + w.weeks : w.weeks + " wk") + '</span><span class="r mono">' + (w.lowFirst ? "low first" : cwPct(w.fall)) + (now ? '<small class="muted">so far</small>' : "") + "</span></div>";
     });
     h += "</div>";
     var key = "";
     for (var bi = bandIdx(thr); bi < BANDS.length; bi++) { var lo2 = Math.max(thr, BANDS[bi].lo); key += '<span><i style="background:var(--b' + bi + ')"></i>' + (bi === BANDS.length - 1 ? lo2 + "+" : lo2 + "–" + BANDS[bi].hi) + " " + esc(BANDS[bi].name) + "</span>"; }
-    h += '<div class="cw-k" role="note" aria-label="Key"><span class="cw-k-t">Key</span>' + key + '<span><i></i>Below ' + thr + '</span><span><i class="low"></i>Week of the low</span><span><i class="cur-k"></i>This week</span><span class="cw-k-n">One square is one week, coloured by its highest Value.</span></div>';
+    if (endL < thr) key += '<span><i class="hd-k" style="background:var(--b' + Math.max(0, bandIdx(endL)) + ')"></i>' + endL + "–" + (thr - 1) + " window holds</span>";
+    h += '<div class="cw-k" role="note" aria-label="Key"><span class="cw-k-t">Key</span>' + key + '<span><i></i>Below ' + endL + '</span><span><i class="low"></i>Week of the low</span><span><i class="cur-k"></i>This week</span><span class="cw-k-n">One square is one week, coloured by its highest Value. Hover a square for its Value and price.</span></div>';
     var ok = W.past.filter(function (w) { return !w.none; }), lens = ok.map(function (w) { return w.weeks; });
     var lw = W.past.map(function (w) { var y = w.cyc.low.slice(0, 4); return w.none ? y + ": no window" : w.lowFirst ? y + ": before the window" : y + ": week " + w.lowWk; });
-    if (lens.length) h += '<p class="cw-f">Not a countdown. Past windows lasted ' + (lens.length > 1 ? Math.min.apply(null, lens) + " to " + Math.max.apply(null, lens) : lens[0]) + " weeks. The low came in " + lw.join(", ") + ".</p>";
+    if (lens.length) h += '<p class="cw-f">Not a countdown. Past windows lasted ' + (lens.length > 1 ? Math.min.apply(null, lens) + " to " + Math.max.apply(null, lens) : lens[0]) + " weeks. The low came in " + lw.join(", ") + "." +
+      (byLow ? " Rows with no low inside the window start at the left." : "") + "</p>";
     el.innerHTML = h;
   }
+  // a square's tip, built when the pointer reaches it
+  function cwCellTip(c) {
+    var r = S.cwRows && S.cwRows[+c.getAttribute("data-r")], i = +c.getAttribute("data-i"); if (!r) return null;
+    var w = r.w, v = w.cells[i], mt = w.meta && w.meta[i], a = addDays(w.start, i * 7), b = addDays(a, 6), thr = S.cw.thr, endL = S.cw.end;
+    if (w.on && b > utcToday()) b = utcToday();
+    var t = "<span class='tt-h'>" + esc(r.lab === "Now" ? "This window" : r.lab) + " · week " + (i + 1) + "</span>" + fd(a) + " to " + fdy(b);
+    if (!mt || v == null) return t + "<br>No reading this week.";
+    t += "<br>Highest Value <b>" + Math.round(v) + "</b> · " + bandName(v) + (mt.vd ? " (" + fd(mt.vd) + ", close " + usd(mt.vp) + ")" : "");
+    t += "<br>" + (mt.n > 1 ? "Last close <b>" + usd(mt.cp) + "</b> (" + fd(mt.cd) + ") · low " + usd(mt.lo) : "Close <b>" + usd(mt.cp) + "</b>" + (mt.lo < mt.cp ? " · low " + usd(mt.lo) : ""));
+    t += "<span class='tt-m'>" + (v >= thr ? "Value " + thr + "+: a cheap week." : v >= endL ? "Below " + thr + " but at " + endL + "+: the window holds." : "Below " + endL + ": counts toward the gap that ends a window.") + (w.lowWk === i + 1 ? " Week of the " + (r.lab === "Now" || !w.cyc.low ? "lowest price so far" : "cycle low") + "." : "") + "</span>";
+    return t;
+  }
+  $("cw").addEventListener("mouseover", function (e) { var c = e.target.closest && e.target.closest(".cw-s i[data-i]"); if (!c) return; var t = cwCellTip(c); if (t) c.setAttribute("data-tip", t); });
   // settings panel
   (function () {
     var b = $("cw-set-b"), p = $("cw-set"); if (!b || !p) return;
+    function preOf(c) { var k = null; Object.keys(CW_PRE).forEach(function (n) { var x = CW_PRE[n]; if (x.thr === c.thr && x.gap === c.gap && c.end === c.thr) k = n; }); return k; }
     function sync() {
-      var c = S.cwc;
+      var c = S.cwc, pk = preOf(c);
       $("cw-thr").value = c.thr; $("cw-thr-o").textContent = c.thr + " · " + bandName(c.thr);
+      $("cw-end").value = c.end; $("cw-end").max = c.thr; $("cw-end-o").textContent = c.end + (c.end === c.thr ? " (same as the start)" : " · " + bandName(c.end));
       $("cw-gap").value = c.gap; $("cw-gap-o").textContent = c.gap + " week" + (c.gap > 1 ? "s" : "");
+      Array.prototype.forEach.call(document.querySelectorAll("#cw-pre button"), function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-pre") === pk ? "true" : "false"); });
       Array.prototype.forEach.call(document.querySelectorAll("#cw-past button"), function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-p") === c.past ? "true" : "false"); });
+      Array.prototype.forEach.call(document.querySelectorAll("#cw-al button"), function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-a") === c.al ? "true" : "false"); });
       Array.prototype.forEach.call(document.querySelectorAll("#cw-lv button"), function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-l") === S.lv ? "true" : "false"); });
     }
-    function save() { sset("bbm.cw", JSON.stringify(S.cwc)); sync(); renderWin(); renderVerdict(); }
+    function save() { sset("bbm.cw", JSON.stringify(S.cwc)); sync(); renderWin(); renderVerdict(); if (S.hlay && S.hlay.cw) renderHistory(); }
     b.addEventListener("click", function () { var on = p.hidden; p.hidden = !on; b.setAttribute("aria-expanded", on ? "true" : "false"); sync(); });
-    $("cw-thr").addEventListener("input", function () { S.cwc.thr = +this.value; save(); });
+    $("cw-thr").addEventListener("input", function () { var c = S.cwc, t = +this.value; if (c.end === c.thr || c.end > t) c.end = t; c.thr = t; save(); });
+    $("cw-end").addEventListener("input", function () { S.cwc.end = Math.min(+this.value, S.cwc.thr); save(); });
     $("cw-gap").addEventListener("input", function () { S.cwc.gap = +this.value; save(); });
+    $("cw-pre").addEventListener("click", function (e) { var x = e.target.closest("button"); if (!x) return; var pr = CW_PRE[x.getAttribute("data-pre")]; if (!pr) return; S.cwc.thr = pr.thr; S.cwc.end = pr.thr; S.cwc.gap = pr.gap; save(); });
     $("cw-past").addEventListener("click", function (e) { var x = e.target.closest("button"); if (!x) return; S.cwc.past = x.getAttribute("data-p"); save(); });
+    $("cw-al").addEventListener("click", function (e) { var x = e.target.closest("button"); if (!x) return; S.cwc.al = x.getAttribute("data-a") === "low" ? "low" : "start"; save(); });
     $("cw-lv").addEventListener("click", function (e) { var x = e.target.closest("button"); if (!x) return; var l = x.getAttribute("data-l"); var lb = document.querySelector('#lv button[data-l="' + l + '"]'); if (lb) lb.click(); sync(); });
-    $("cw-def").addEventListener("click", function () { S.cwc = { thr: 60, gap: 12, past: "daily" }; try { localStorage.removeItem("bbm.cw"); } catch (e) {} sync(); renderWin(); renderVerdict(); });
+    $("cw-def").addEventListener("click", function () { S.cwc = JSON.parse(JSON.stringify(CW_DEF)); try { localStorage.removeItem("bbm.cw"); } catch (e) {} sync(); renderWin(); renderVerdict(); if (S.hlay && S.hlay.cw) renderHistory(); });
     window.__cwSync = sync;
   })();
 
@@ -1596,7 +1931,7 @@
     var W = cheapWindows(), g = S.cwc.gap * 7;
     if (W) {
       if (W.cur && W.cur.start > b.d) out.msgs.push("A cheap window began on " + fd(W.cur.start) + " (Value " + W.thr + "+)");
-      W.now.forEach(function (w) { var e = addDays(w.last, g + 1); if (!w.on && e > b.d && e <= today) out.msgs.push("The cheap window ended: no close at " + W.thr + "+ for " + S.cwc.gap + " weeks (last on " + fd(w.last) + ")"); });
+      W.now.forEach(function (w) { var e = addDays(w.last, g + 1); if (!w.on && e > b.d && e <= today) out.msgs.push("The cheap window ended: no close at " + W.end + "+ for " + S.cwc.gap + " weeks (last on " + fd(w.last) + ")"); });
       if (W.cur) out.week = W.cur.weeks;
     }
     if (a.dsl === 0 && b.low > a.low) out.msgs.push("New cycle low: " + usd(a.low) + " on " + fd(a.d));
@@ -1605,24 +1940,51 @@
     return out;
   }
 
-  // ---------- colours panel ----------
+  // ---------- colours panel: score colours, and your own skins saved as themes ----------
   (function () {
     var B = window.BVMPrefs, pop = $("pal"), btn = $("pal-b"); if (!B || !pop || !btn) return;
     var cur = B.load(); if (S.cb) cur = { id: "cb" };
     var cust = cur.id === "custom" ? cur.c : { lo: "#E5484D", mid: "#EEE8DF", hi: "#2F7FE0", useMid: true, fit: true, steps: null };
+    var tab = "score", dr = null, pv = false, arm = null;
     function light() { return document.documentElement.getAttribute("data-light") === "1"; }
     function strip(a) { return '<span class="pal-strip">' + a.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join("") + "</span>"; }
     function chk(a) { var r = B.check(a); return '<span class="pal-ok ' + r.word.toLowerCase() + '" title="Smallest step difference for red-green colour blindness">' + r.word + " for colour blindness</span>"; }
+    function curPal() { return S.cb ? { id: "cb" } : B.load(); }
     function choose(o) {
       cur = o;
       if (o.id === "cb") { S.cb = true; sset("bbm.cb", "1"); B.save({ id: "cb" }); B.apply({ id: "default" }); }
       else { S.cb = false; sset("bbm.cb", "0"); B.save(o); B.apply(o); }
-      applySkin(); build();
+      applySkin(pv && dr ? dr : undefined); build();
     }
     function custSteps() { return cust.steps && cust.steps.length === 6 ? cust.steps : B.gen(cust.lo, cust.useMid ? cust.mid : null, cust.hi); }
-    function build() {
-      var L = light(), h = '<div class="pop-h"><b>Colours</b><button type="button" class="btn sm" id="pal-x">Close</button></div>' +
-        '<p class="sub" style="margin:0">Score colours run from not cheap (left) to cheap (right). Pick a pairing, or make your own. Saved in this browser.</p><div class="pal-list">';
+    function palSteps(o, L) { if (!o || o.id === "cb") return B.PRESETS[1].dark.slice(); return B.stepsOf(o, L); }
+    // the theme being edited: a copy of the skin or theme in use, until you pick another start
+    function draftFrom(v) {
+      if (/^t:/.test(v)) { var t = B.themeById(v.slice(2)); if (t) return { id: null, name: (t.name || "My theme") + " copy", base: t.base, v: JSON.parse(JSON.stringify(t.v)), fix: t.fix !== false }; }
+      var k = B.SKINS[v] ? v : document.documentElement.getAttribute("data-skin"); if (!B.SKINS[k]) k = "midnight";
+      var sv = B.SKINS[k], o = {}; B.TV.forEach(function (x) { o[x] = sv[x]; });
+      return { id: null, name: "", base: k, v: o, fix: true };
+    }
+    function startDraft() {
+      if (dr) return;
+      var sel = S.skinSel || "midnight";
+      if (/^t:/.test(sel)) { var t = B.themeById(sel.slice(2)); if (t) { dr = { id: t.id, name: t.name, base: t.base, v: JSON.parse(JSON.stringify(t.v)), fix: t.fix !== false }; return; } }
+      dr = draftFrom(sel === "auto" ? document.documentElement.getAttribute("data-skin") : sel);
+    }
+    function preview() { pv = true; applySkin(dr); ckLine(); }
+    function stopPreview() { if (!pv) return; pv = false; applySkin(); }
+    function ckLine() {
+      var el = pop.querySelector("#te-ck"); if (!el || !dr) return;
+      var f = B.themeVars(dr), n = B.TV_N, need = B.NEED, low = [];
+      ["ink", "muted", "accent"].forEach(function (k) { if (f.ratio[k] < need[k] - 0.01) low.push(n[k].toLowerCase() + " " + f.ratio[k].toFixed(1) + " (needs " + need[k] + ")"); });
+      el.innerHTML = "Contrast on cards and background: text <b>" + f.ratio.ink.toFixed(1) + "</b> · muted text <b>" + f.ratio.muted.toFixed(1) + "</b> · accent <b>" + f.ratio.accent.toFixed(1) + "</b>." +
+        (dr.fix !== false && f.changed.length ? " Auto fix changed: " + f.changed.map(function (k) { return n[k].toLowerCase(); }).join(", ") + "." : "") +
+        (low.length ? ' <span class="bad">Hard to read: ' + esc(low.join(", ")) + ".</span>" : dr.fix === false ? " Readable." : "") +
+        (f.light !== B.isLight(B.SKINS[dr.base].bg) ? " Light and dark parts follow the background." : "");
+      Array.prototype.forEach.call(pop.querySelectorAll(".te-g label"), function (l) { var k = l.getAttribute("data-k"); l.classList.toggle("fx", dr.fix !== false && f.changed.indexOf(k) >= 0); });
+    }
+    function scoreTab(L) {
+      var h = '<p class="sub" style="margin:0">Score colours run from not cheap (left) to cheap (right). Pick a pairing, or make your own. Saved in this browser.</p><div class="pal-list">';
       B.PRESETS.forEach(function (p) {
         var a = (L ? p.light : p.dark);
         h += '<button type="button" class="pal-p" data-id="' + p.id + '" aria-pressed="' + (cur.id === p.id ? "true" : "false") + '"><span class="pal-n">' + esc(p.name) + "</span>" + strip(a) + '<span class="pal-t">' + esc(p.note) + " " + chk(a) + "</span></button>";
@@ -1635,26 +1997,90 @@
         '<label class="chk"><input type="checkbox" id="pc-um"' + (cust.useMid ? " checked" : "") + '> Pass through a light middle (best for two very different colours)</label>' +
         '<div class="pal-steps">' + shown.map(function (c, i) { return '<input type="color" data-i="' + i + '" value="' + c.toLowerCase() + '" aria-label="Step ' + (i + 1) + '">'; }).join("") + "</div>" +
         '<div class="pal-row">' + chk(shown) + '<label class="chk"><input type="checkbox" id="pc-fit"' + (cust.fit === false ? "" : " checked") + "> Keep steps readable on this skin</label></div>" +
-        '<button type="button" class="btn" id="pc-use">' + (cur.id === "custom" ? "Using your colours" : "Use my colours") + "</button></details>" +
-        '<div class="pop-f"><button type="button" class="btn sm" id="pal-def">Back to default</button><button type="button" class="btn sm" id="pal-link">Copy setup link</button></div>';
-      pop.innerHTML = h;
+        '<button type="button" class="btn" id="pc-use">' + (cur.id === "custom" ? "Using your colours" : "Use my colours") + "</button></details>";
+      return h;
     }
-    function open(on) { pop.hidden = !on; btn.setAttribute("aria-expanded", on ? "true" : "false"); if (on) { build(); var f = pop.querySelector(".pal-p[aria-pressed='true']") || pop.querySelector("button"); if (f) f.focus(); } }
+    function skinTab(L) {
+      startDraft();
+      var ts = B.themes(), sel = S.skinSel, h = '<p class="sub" style="margin:0">Make your own skin. Start from any skin or theme, change the colours, then save it as a theme. A theme keeps the skin and the score colours you use now. Themes are saved in this browser and go in the setup link.</p>';
+      h += '<div class="th-list">' + (ts.length ? ts.map(function (t) {
+        var on = sel === "t:" + t.id, f = B.themeVars(t);
+        return '<div class="th-r' + (on ? " on" : "") + '"><span class="th-sw" style="grid-template-columns:repeat(4,1fr)"><i style="background:' + f.v.bg + '"></i><i style="background:' + f.v.surf + '"></i><i style="background:' + f.v.ink + '"></i><i style="background:' + f.v.accent + '"></i></span>' +
+          '<span style="min-width:0"><span class="th-n">' + esc(t.name || "My theme") + '</span><span class="th-m">' + esc(B.SKIN_N[t.base]) + " base" + (on ? " · in use" : "") + "</span>" + strip(palSteps(t.pal, f.light)) + "</span>" +
+          '<span class="th-b">' + (on ? "" : '<button type="button" class="btn sm" data-use="' + t.id + '">Use</button>') + '<button type="button" class="btn sm" data-edit="' + t.id + '">Edit</button><button type="button" class="btn sm" data-del="' + t.id + '">' + (arm === t.id ? "Sure?" : "Delete") + "</button></span></div>";
+      }).join("") : '<p class="sub" style="margin:0">No themes yet.</p>') + "</div>";
+      function so(v, n) { return '<option value="' + v + '"' + (dr.from === v ? " selected" : "") + ">" + esc(n) + "</option>"; }
+      var opts = Object.keys(B.SKINS).map(function (k) { return so(k, B.SKIN_N[k]); }).join("") +
+        (ts.length ? '<optgroup label="My themes">' + ts.map(function (t) { return so("t:" + t.id, t.name || "My theme"); }).join("") + "</optgroup>" : "");
+      var f0 = B.themeVars(dr);
+      h += '<details class="pal-c te"' + (pv || !ts.length ? " open" : "") + '><summary>' + (dr.id ? "Edit theme: " + esc(dr.name || "My theme") : "Make a skin") + "</summary>" +
+        '<div class="te-row"><label class="ctl-g"><span class="ctl-l">Start from</span><select id="te-base" class="sel-sm"><option value=""' + (dr.from ? "" : " selected") + '>Choose…</option>' + opts + "</select></label></div>" +
+        '<div class="te-g">' + B.TV.map(function (k) { return '<label data-k="' + k + '"' + (dr.fix !== false && f0.changed.indexOf(k) >= 0 ? ' class="fx"' : "") + '><input type="color" data-k="' + k + '" value="' + String(dr.v[k]).toLowerCase() + '"><span>' + esc(B.TV_N[k]) + "</span></label>"; }).join("") + "</div>" +
+        '<label class="chk"><input type="checkbox" id="te-fix"' + (dr.fix !== false ? " checked" : "") + "> Keep text readable (auto fix)</label>" +
+        '<p class="te-ck" id="te-ck" style="margin:0"></p>' +
+        '<div class="te-row"><input type="text" id="te-name" maxlength="28" placeholder="Theme name" aria-label="Theme name" value="' + esc(dr.name || "") + '">' +
+        '<button type="button" class="btn sm" id="te-save">' + (dr.id ? "Save changes" : "Save theme") + "</button>" + (dr.id ? '<button type="button" class="btn sm" id="te-new">Save as new</button>' : "") +
+        (pv ? '<button type="button" class="btn sm" id="te-stop">Stop preview</button>' : "") + "</div>" +
+        '<p class="sub" style="margin:0">Changes show on the page as you go. Close this panel or press Stop preview to go back.' + (ts.length >= B.MAXT ? " You have " + B.MAXT + " themes, the most kept. Delete one to save a new one." : "") + "</p></details>";
+      return h;
+    }
+    function build() {
+      var L = light(), h = '<div class="pop-h"><b>Colours</b><button type="button" class="btn sm" id="pal-x">Close</button></div>' +
+        '<div class="pop-tabs"><div class="seg seg-sm" role="group" aria-label="Colours panel"><button type="button" data-tab="score" aria-pressed="' + (tab === "score") + '">Score colours</button><button type="button" data-tab="skin" aria-pressed="' + (tab === "skin") + '">Skin and themes</button></div></div>';
+      h += tab === "skin" ? skinTab(L) : scoreTab(L);
+      h += '<div class="pop-f"><button type="button" class="btn sm" id="pal-def">' + (tab === "skin" ? "Back to Midnight" : "Back to default") + '</button><button type="button" class="btn sm" id="pal-link">Copy setup link</button></div>';
+      pop.innerHTML = h;
+      if (tab === "skin") ckLine();
+    }
+    function open(on) {
+      pop.hidden = !on; btn.setAttribute("aria-expanded", on ? "true" : "false");
+      if (on) { build(); var f = pop.querySelector(".pal-p[aria-pressed='true']") || pop.querySelector("button"); if (f) f.focus(); }
+      else { stopPreview(); arm = null; }
+    }
     btn.addEventListener("click", function () { open(pop.hidden); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pop.hidden) { open(false); btn.focus(); } });
     document.addEventListener("pointerdown", function (e) { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) open(false); });
     function useCustom() { choose({ id: "custom", c: JSON.parse(JSON.stringify(cust)) }); var d = pop.querySelector(".pal-c"); if (d) d.open = true; }
+    function saveDraft(asNew) {
+      var ts = B.themes(), nm = (pop.querySelector("#te-name") || {}).value || "";
+      nm = nm.trim().slice(0, 28) || (dr.name || "").trim() || "My theme " + (ts.length + 1);
+      var id = !asNew && dr.id ? dr.id : "t" + Date.now().toString(36);
+      if (!(dr.id && !asNew) && ts.length >= B.MAXT) { var ck = pop.querySelector("#te-ck"); if (ck) ck.innerHTML = '<span class="bad">You have ' + B.MAXT + " themes. Delete one first.</span>"; return; }
+      var t = { id: id, name: nm, base: dr.base, v: JSON.parse(JSON.stringify(dr.v)), fix: dr.fix !== false, pal: curPal() };
+      var i = -1; ts.forEach(function (x, j) { if (x.id === id) i = j; });
+      if (i >= 0) ts[i] = t; else ts.push(t);
+      B.saveThemes(ts);
+      dr = { id: id, name: nm, base: t.base, v: JSON.parse(JSON.stringify(t.v)), fix: t.fix };
+      pv = false; S.skinSel = "t:" + id; sset("bbm.skin", S.skinSel); fillSkinSel(); applySkin(); build();
+    }
     pop.addEventListener("click", function (e) {
       var p = e.target.closest(".pal-p"); if (p) { choose({ id: p.getAttribute("data-id") }); return; }
       var t = e.target.closest("button"); if (!t) return;
+      if (t.hasAttribute("data-tab")) { tab = t.getAttribute("data-tab"); build(); return; }
+      if (t.hasAttribute("data-use")) { stopPreview(); arm = null; pickSkin("t:" + t.getAttribute("data-use")); cur = curPal(); dr = null; build(); return; }
+      if (t.hasAttribute("data-edit")) { var te = B.themeById(t.getAttribute("data-edit")); if (te) { dr = { id: te.id, name: te.name, base: te.base, v: JSON.parse(JSON.stringify(te.v)), fix: te.fix !== false }; arm = null; pv = true; applySkin(dr); build(); } return; }
+      if (t.hasAttribute("data-del")) {
+        var id = t.getAttribute("data-del");
+        if (arm !== id) { arm = id; build(); return; }
+        arm = null; var ts = B.themes(), gone = null; ts = ts.filter(function (x) { if (x.id === id) gone = x; return x.id !== id; }); B.saveThemes(ts);
+        if (dr && dr.id === id) dr.id = null;
+        if (sget("bbm.skin") === "t:" + id) sset("bbm.skin", gone ? gone.base : "midnight");
+        if (S.skinSel === "t:" + id) { S.skinSel = gone ? gone.base : "midnight"; sset("bbm.skin", S.skinSel); }
+        fillSkinSel(); applySkin(pv && dr ? dr : undefined); build(); return;
+      }
       if (t.id === "pal-x") open(false);
-      else if (t.id === "pal-def") choose({ id: "default" });
+      else if (t.id === "pal-def") { if (tab === "skin") { stopPreview(); dr = null; pickSkin("midnight"); build(); } else choose({ id: "default" }); }
       else if (t.id === "pc-use") useCustom();
       else if (t.id === "pal-link") copyLink(t);
+      else if (t.id === "te-save") saveDraft(false);
+      else if (t.id === "te-new") saveDraft(true);
+      else if (t.id === "te-stop") { stopPreview(); build(); }
     });
-    var tmr = null;
+    var tmr = null, ptm = null;
     pop.addEventListener("input", function (e) {
       var t = e.target;
+      if (t.matches(".te-g input[data-k]")) { dr.v[t.getAttribute("data-k")] = t.value.toUpperCase(); clearTimeout(ptm); ptm = setTimeout(function () { var was = pv; preview(); if (!was) { var st = pop.querySelector("#te-save"); if (st && !pop.querySelector("#te-stop")) st.insertAdjacentHTML("afterend", '<button type="button" class="btn sm" id="te-stop">Stop preview</button>'); } }, 110); return; }
+      if (t.id === "te-name") { if (dr) dr.name = t.value; return; }
       if (t.id === "pc-lo" || t.id === "pc-mid" || t.id === "pc-hi") { cust[t.id.slice(3)] = t.value.toUpperCase(); cust.steps = null; }
       else if (t.id === "pc-um") cust.useMid = t.checked;
       else if (t.id === "pc-fit") cust.fit = t.checked;
@@ -1662,7 +2088,13 @@
       else return;
       clearTimeout(tmr); tmr = setTimeout(useCustom, 120);
     });
+    pop.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t.id === "te-base" && t.value) { dr = draftFrom(t.value); dr.from = t.value; pv = true; applySkin(dr); build(); }
+      else if (t.id === "te-fix") { dr.fix = t.checked; preview(); }
+    });
     $("cb").addEventListener("click", function () { choose(S.cb ? { id: "default" } : { id: "cb" }); });
+    window.__palOpen = open;
   })();
   function copyLink(b) {
     var u = window.BVMPrefs ? window.BVMPrefs.setupLink() : location.href, t0 = b.textContent;
@@ -1709,7 +2141,7 @@
   function clockPast(k) {
     var c = CLK[k], yr = ["’15", "’18", "’22"], pre = "";
     if (k === "fall") { var cl = cycleLowNow(liveP()); if (cl.lo) pre = "Low so far −" + Math.abs((cl.lo / NOWC.topP - 1) * 100).toFixed(1) + "% (" + fd(cl.ld) + ") · "; }
-    return pre + c.past.map(function (pv, i) { return yr[i] + " " + c.fmt(pv).replace(" d", ""); }).join(" · ") + (k === "dTop" || k === "dHalv" || k === "below" ? " d" : "") + (c.trend != null ? " · trend " + c.fmt(c.trend) : "");
+    return esc(pre) + c.past.map(function (pv, i) { return '<span class="cy" style="color:' + CYC_COL[["c14", "c18", "c22"][i]] + '">' + yr[i] + "</span> " + esc(c.fmt(pv).replace(" d", "")); }).join(" · ") + (k === "dTop" || k === "dHalv" || k === "below" ? " d" : "") + (c.trend != null ? " · trend " + esc(c.fmt(c.trend)) : "");
   }
   function clockSvg(k, v) {
     var c = CLK[k], cx = 100, cy = 100, r = 74;
@@ -1718,9 +2150,9 @@
     var g = '<svg viewBox="0 0 200 118" role="img" aria-label="' + esc(c.label + ": " + (v == null ? "no data" : c.fmt(v)) + ". " + clockStatus(k, v)) + '">';
     g += '<path d="' + arc(0, 100, r, cx, cy) + '" fill="none" stroke="var(--surf2)" stroke-width="12" stroke-linecap="round"/>';
     g += '<path d="' + arc(a, Math.max(b, a + 0.8), r, cx, cy) + '" fill="none" stroke="var(--b3)" stroke-width="12" opacity=".55"/>';
-    c.past.forEach(function (pv) {
+    c.past.forEach(function (pv, i) {
       var p1 = pt(t(pv), r - 9, cx, cy), p2 = pt(t(pv), r + 9, cx, cy);
-      g += '<line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) + '" stroke="var(--ink)" stroke-width="1.5" opacity=".8"/>';
+      g += '<line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) + '" stroke="' + CYC_COL[["c14", "c18", "c22"][i]] + '" stroke-width="2.5" stroke-linecap="round"/>';
     });
     if (c.trend != null) { var tp = pt(t(c.trend), r, cx, cy); g += '<rect x="' + (tp[0] - 4.5).toFixed(1) + '" y="' + (tp[1] - 4.5).toFixed(1) + '" width="9" height="9" transform="rotate(45 ' + tp[0].toFixed(1) + " " + tp[1].toFixed(1) + ')" fill="var(--surf)" stroke="var(--accent)" stroke-width="2"/>'; }
     if (v != null) {
@@ -1735,7 +2167,7 @@
     var now = clockNow(), h = "";
     CLK_ORDER.forEach(function (k) {
       var c = CLK[k], v = now[k];
-      h += '<div class="clk"><div class="clk-d">' + clockSvg(k, v) + '<b class="clk-v mono">' + (v == null ? "—" : c.fmt(v)) + '</b></div><span class="clk-l"><span class="tip" tabindex="0" data-tipk="clk-' + k + '">' + esc(c.label) + '</span></span><span class="clk-s">' + esc(clockStatus(k, v)) + '</span><span class="clk-p mono">' + esc(clockPast(k)) + "</span></div>";
+      h += '<div class="clk"><div class="clk-d">' + clockSvg(k, v) + '<b class="clk-v mono">' + (v == null ? "—" : c.fmt(v)) + '</b></div><span class="clk-l"><span class="tip" tabindex="0" data-tipk="clk-' + k + '">' + esc(c.label) + '</span></span><span class="clk-s">' + esc(clockStatus(k, v)) + '</span><span class="clk-p mono">' + clockPast(k) + "</span></div>";
     });
     $("clocks").innerHTML = h;
     S.clk = now;
@@ -1768,148 +2200,522 @@
   });
 
   // ---------- versus past cycles ----------
-  var CYC_STYLE = { c14: { col: "var(--muted)", dash: "2 4", w: 1.75 }, c18: { col: "var(--muted)", dash: "7 5", w: 2 }, c22: { col: "var(--ink)", dash: "", w: 2, op: 0.7 }, now: { col: "var(--accent)", dash: "", w: 3.25 } };
+  // Each cycle is lined up by days since its top, its low (this cycle: the low so far) or the halving before its top.
+  var CYC_STYLE = { c14: { col: CYC_COL.c14, dash: CYC_DASH.c14, w: 1.75 }, c18: { col: CYC_COL.c18, dash: CYC_DASH.c18, w: 2 }, c22: { col: CYC_COL.c22, dash: CYC_DASH.c22, w: 2 }, now: { col: CYC_COL.now, dash: "", w: 3.25 } };
   var CYC_M = { fall: "Fall from the top", value: "Value score", bi: "Bottom in" };
+  var CYC_A = { top: "top", low: "low", halv: "halving" };
+  function cycIND(m) { if (!/^s:/.test(m || "")) return null; for (var i = 0; i < IND.length; i++) if (IND[i].k === m.slice(2)) return IND[i]; return null; }
+  function cycMName(m) { var ind = cycIND(m); return ind ? ind.name : CYC_M[m]; }
+  // each signal's mark (0-100) for a history row, kept per level set
+  function histMarks(o, mode) { mode = mode || S.lv; if (!o.pp) o.pp = {}; if (!o.pp[mode]) o.pp[mode] = histParts(o, mode).p; return o.pp[mode]; }
   function cycVal(o, c, m) {
     if (m === "fall") return (o.p / c.topP - 1) * 100;
     if (m === "value") return histVal(o);
-    return o.bi;
+    if (m === "bi") return o.bi;
+    var ind = cycIND(m); return ind ? histMarks(o)[ind.k] : null;
   }
   function cycLive(m) {
     var P = liveP() || (S.latest && S.latest.price);
     if (m === "fall") return P ? (P / NOWC.topP - 1) * 100 : null;
     if (m === "value") return P ? scoreAt(P) : null;
-    return S.biNow ? S.biNow.s : null;
+    if (m === "bi") return S.biNow ? S.biNow.s : null;
+    var ind = cycIND(m); return ind && S.latest ? liveVals(liveP())[ind.k] : null;
   }
+  function cycAnchor(c, a) {
+    a = a || S.cycV.a;
+    if (a === "low") return c.low || cycleLowNow(liveP()).ld || null;
+    if (a === "halv") return HALV[CYCLES.indexOf(c)];
+    return c.top;
+  }
+  function cycRange() { var s = S.cycV.s; if (S.cycV.a === "low") { var pre = Math.min(400, Math.round(s / 2)); return [-pre, s - pre]; } return [0, s]; }
   function cycSeries(c, m) {
-    var out = [], end = addDays(c.top, 820);
-    if (!S.hist) return out;
-    S.hist.rows.forEach(function (o) { if (o.d >= c.top && o.d <= end && !o.live) { var v = cycVal(o, c, m); if (v != null) out.push({ x: daysBetween(c.top, o.d), y: v, d: o.d }); } });
-    if (c.id === "now") { var lv = cycLive(m); if (lv != null) out.push({ x: daysBetween(c.top, todayCbr()), y: lv, d: todayCbr(), live: true }); }
+    var out = [], A = cycAnchor(c); if (!S.hist || !A) return out;
+    var R = cycRange(), d0 = addDays(A, R[0]), d1 = addDays(A, R[1]), today = todayCbr();
+    if (m === "bi" && d0 < c.top) d0 = c.top; // Bottom in is worked out for each bear market from its top
+    S.hist.rows.forEach(function (o) { if (o.d >= d0 && o.d <= d1 && !o.live) { var v = cycVal(o, c, m); if (v != null) out.push({ x: daysBetween(A, o.d), y: v, d: o.d, p: o.p }); } });
+    if (c.id === "now" && today <= d1) { var lv = cycLive(m); if (lv != null) out.push({ x: daysBetween(A, today), y: lv, d: today, p: liveP() || (S.latest && S.latest.price), live: true }); }
     return out;
   }
+  // tops, lows and halvings that fall on a cycle's line (not the one it is lined up by)
+  function cycEvents(c, sr) {
+    if (sr.length < 2) return [];
+    var A = cycAnchor(c), a = S.cycV.a, d0 = sr[0].d, d1 = sr[sr.length - 1].d, ev = [];
+    CYCLES.forEach(function (k) {
+      if (k.top >= d0 && k.top <= d1 && !(a === "top" && k === c)) ev.push({ t: "top", d: k.top, own: k === c });
+      if (k.low && k.low >= d0 && k.low <= d1 && !(a === "low" && k === c)) ev.push({ t: "low", d: k.low, own: k === c });
+    });
+    HALV.forEach(function (h, i) { if (h >= d0 && h <= d1 && !(a === "halv" && CYCLES[i] === c)) ev.push({ t: "halv", d: h }); });
+    ev.forEach(function (e) { e.x = daysBetween(A, e.d); e.y = cycAt(sr, e.x); });
+    return ev.filter(function (e) { return e.y != null; });
+  }
+  // the reading on a line at day x: straight between the readings either side (if they are close), else the nearest
+  function cycAt(sr, x) {
+    if (!sr.length || x < sr[0].x - 4 || x > sr[sr.length - 1].x + 4) return null;
+    for (var i = 1; i < sr.length; i++) {
+      if (sr[i].x >= x) {
+        var a = sr[i - 1], b = sr[i];
+        if (b.x - a.x <= 31) return a.y + (b.y - a.y) * ((x - a.x) / ((b.x - a.x) || 1));
+        return Math.abs(x - a.x) < Math.abs(b.x - x) ? (x - a.x <= 10 ? a.y : null) : (b.x - x <= 10 ? b.y : null);
+      }
+    }
+    return sr[sr.length - 1].y;
+  }
+  function cycNear(sr, x) { var best = null, bd = 1e9; sr.forEach(function (p) { var dd = Math.abs(p.x - x); if (dd < bd) { bd = dd; best = p; } }); return bd <= 31 ? best : null; }
+  function cycFmt(m, y) { if (y == null) return "—"; if (m === "fall") return (y < -0.05 ? "−" : y > 0.05 ? "+" : "") + Math.abs(y).toFixed(Math.abs(y) >= 100 ? 0 : 1) + "%"; return String(Math.round(y)); }
   function renderCyc() {
-    Array.prototype.forEach.call(document.querySelectorAll("#cyc-metric button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === S.cycM ? "true" : "false"); });
+    var m = S.cycM;
+    Array.prototype.forEach.call(document.querySelectorAll("#cyc-metric button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === m ? "true" : "false"); });
+    Array.prototype.forEach.call(document.querySelectorAll("#cyc-align button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-a") === S.cycV.a ? "true" : "false"); });
+    Array.prototype.forEach.call(document.querySelectorAll("#cyc-span button"), function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-s") === S.cycV.s ? "true" : "false"); });
+    var sel = $("cyc-sig");
+    if (sel) {
+      if (sel.options.length < 2) IND.forEach(function (ind) { var o = document.createElement("option"); o.value = "s:" + ind.k; o.textContent = ind.name; sel.appendChild(o); });
+      sel.value = cycIND(m) ? m : ""; sel.classList.toggle("on", !!cycIND(m));
+    }
     $("cyc-2014").checked = S.c14;
+    var a = S.cycV.a, cl = a === "low" ? cycleLowNow(liveP()) : null;
+    $("cyc-intro").textContent = "This cycle against past cycles, lined up by days since each cycle's " + CYC_A[a] +
+      (a === "low" ? " (this cycle: the low so far, " + (cl && cl.ld ? fd(cl.ld) : "—") + ")" : a === "halv" ? " (the halving before each top)" : "") + ". The live point is now.";
     if (!S.hist) { $("cyc-note").textContent = "Loading the weekly history…"; return; }
     renderCycChart(); renderCycTable();
   }
   function renderCycChart() {
-    var m = S.cycM, box = $("cyc-chart"), W = Math.max(300, box.clientWidth || 800), H = W >= 900 ? 330 : W >= 600 ? 280 : 240;
-    var ml = 40, mr = 16, mt = 14, mb = 28, iw = W - ml - mr, ih = H - mt - mb, X0 = 0, X1 = 800;
-    var ylo = m === "fall" ? -90 : 0, yhi = m === "fall" ? 0 : 100;
+    var m = S.cycM, a = S.cycV.a, R = cycRange(), box = $("cyc-chart"), W = Math.max(300, box.clientWidth || 800), H = W >= 900 ? 340 : W >= 600 ? 290 : 250;
+    var ml = 46, mr = 16, mt = 14, mb = 28, iw = W - ml - mr, ih = H - mt - mb, X0 = R[0], X1 = R[1];
+    var lines = CYCLES.filter(function (c) { return c.id !== "c14" || S.c14; }), all = [];
+    lines.forEach(function (c) { var sr = cycSeries(c, m); if (sr.length >= 2) all.push({ c: c, sr: sr, st: CYC_STYLE[c.id] }); });
+    // y scale: 0-100 for scores; for the fall, linear while every line stays below its top, else a log scale
+    var logY = false, ylo = 0, yhi = 100, mn = 0, mx = -100;
+    if (m === "fall") {
+      all.forEach(function (L) { L.sr.forEach(function (p) { if (p.y > mx) mx = p.y; if (p.y < mn) mn = p.y; }); });
+      if (mx > 5) { logY = true; ylo = Math.log10(Math.max(0.06, 1 + mn / 100)) - 0.04; yhi = Math.log10(1 + mx / 100) + 0.06; }
+      else { ylo = Math.min(-90, Math.floor(mn / 10) * 10); yhi = 0; }
+    }
+    function YV(y) { return logY ? Math.log10(Math.max(0.01, 1 + y / 100)) : y; }
     function X(x) { return ml + (x - X0) / (X1 - X0) * iw; }
-    function Y(y) { return mt + (1 - (y - ylo) / (yhi - ylo)) * ih; }
-    var g = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(CYC_M[m]) + ' by days since each cycle top">';
-    var ticks = m === "fall" ? [0, -20, -40, -60, -80] : [0, 25, 50, 75, 100];
-    if (m === "value") [[90, 100, 5, .12], [75, 90, 4, .09], [60, 75, 3, .07]].forEach(function (z) { g += '<rect x="' + ml + '" y="' + Y(z[1]).toFixed(1) + '" width="' + iw + '" height="' + (Y(z[0]) - Y(z[1])).toFixed(1) + '" fill="var(--b' + z[2] + ')" opacity="' + z[3] + '"/>'; });
+    function Y(y) { return mt + (1 - (Math.max(ylo, Math.min(yhi, YV(y))) - ylo) / (yhi - ylo)) * ih; }
+    var g = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(cycMName(m)) + " by days since each cycle " + CYC_A[a] + '">';
+    if (m !== "fall" && m !== "bi") [[90, 100, 5, .12], [75, 90, 4, .09], [60, 75, 3, .07]].forEach(function (z) { g += '<rect x="' + ml + '" y="' + Y(z[1]).toFixed(1) + '" width="' + iw + '" height="' + (Y(z[0]) - Y(z[1])).toFixed(1) + '" fill="var(--b' + z[2] + ')" opacity="' + z[3] + '"/>'; });
     if (m === "bi") [[75, 100, 5, .1], [50, 75, 3, .08]].forEach(function (z) { g += '<rect x="' + ml + '" y="' + Y(z[1]).toFixed(1) + '" width="' + iw + '" height="' + (Y(z[0]) - Y(z[1])).toFixed(1) + '" fill="var(--b' + z[2] + ')" opacity="' + z[3] + '"/>'; });
-    ticks.forEach(function (t) { g += '<line x1="' + ml + '" x2="' + (ml + iw) + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '" stroke="var(--line)" stroke-dasharray="' + (t === (m === "fall" ? 0 : 0) ? "0" : "3 4") + '"/><text x="' + (ml - 6) + '" y="' + Y(t).toFixed(1) + '" text-anchor="end" dominant-baseline="middle">' + (m === "fall" ? (t === 0 ? "0" : "−" + Math.abs(t) + "%") : t) + "</text>"; });
-    for (var x = 0; x <= 800; x += 100) g += '<text x="' + X(x).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + (x === 0 ? "top" : x) + "</text>";
-    var dNow = daysBetween(NOWC.top, todayCbr());
-    g += '<line x1="' + X(dNow).toFixed(1) + '" x2="' + X(dNow).toFixed(1) + '" y1="' + mt + '" y2="' + (mt + ih) + '" stroke="var(--accent)" stroke-dasharray="2 3" opacity=".7"/>';
-    g += '<text x="' + (X(dNow) + 5).toFixed(1) + '" y="' + (mt + 10) + '" style="fill:var(--accent)">day ' + dNow + "</text>";
-    var lines = CYCLES.filter(function (c) { return c.id !== "c14" || S.c14; }), all = [], labs = [];
-    lines.forEach(function (c) {
-      var sr = cycSeries(c, m), st = CYC_STYLE[c.id]; if (sr.length < 2) return;
-      all.push({ c: c, sr: sr });
+    var ticks;
+    if (m !== "fall") ticks = [0, 25, 50, 75, 100];
+    else if (!logY) ticks = [0, -20, -40, -60, -80];
+    else ticks = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].filter(function (r) { var l = Math.log10(r); return l >= ylo && l <= yhi; }).map(function (r) { return (r - 1) * 100; });
+    ticks.forEach(function (t) { g += '<line x1="' + ml + '" x2="' + (ml + iw) + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '" stroke="var(--line)" stroke-dasharray="' + (t === 0 ? "0" : "3 4") + '"/><text x="' + (ml - 6) + '" y="' + Y(t).toFixed(1) + '" text-anchor="end" dominant-baseline="middle">' + (m === "fall" ? (t === 0 ? "0" : (t < 0 ? "−" : "+") + Math.round(Math.abs(t)) + "%") : t) + "</text>"; });
+    if (logY) g += '<text x="' + (ml + 6) + '" y="' + (mt + 10) + '" style="font-size:10.5px">log scale: the lines go above the old top</text>';
+    var span = X1 - X0, stp = span <= 400 ? 50 : span <= 800 ? 100 : 200;
+    for (var x = Math.ceil(X0 / stp) * stp; x <= X1; x += stp) g += '<text x="' + X(x).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle"' + (x === 0 ? ' style="fill:var(--ink)"' : "") + ">" + (x === 0 ? CYC_A[a] : x < 0 ? "−" + (-x) : x) + "</text>";
+    if (X0 < 0) g += '<line x1="' + X(0).toFixed(1) + '" x2="' + X(0).toFixed(1) + '" y1="' + mt + '" y2="' + (mt + ih) + '" stroke="var(--muted)" opacity=".55"/>';
+    var aNow = cycAnchor(NOWC), dNow = aNow ? daysBetween(aNow, todayCbr()) : null;
+    if (dNow != null && dNow >= X0 && dNow <= X1) {
+      g += '<line x1="' + X(dNow).toFixed(1) + '" x2="' + X(dNow).toFixed(1) + '" y1="' + mt + '" y2="' + (mt + ih) + '" stroke="var(--accent)" stroke-dasharray="2 3" opacity=".7"/>';
+      var tr = X(dNow) > ml + iw - 60;
+      g += '<text x="' + (X(dNow) + (tr ? -5 : 5)).toFixed(1) + '" y="' + (mt + (logY ? 24 : 10)) + '" text-anchor="' + (tr ? "end" : "start") + '" style="fill:var(--accent)">day ' + dNow + "</text>";
+    }
+    var labs = [], mk = "";
+    all.forEach(function (L) {
+      var c = L.c, sr = L.sr, st = L.st;
       g += '<polyline fill="none" stroke="' + st.col + '" stroke-width="' + st.w + '"' + (st.dash ? ' stroke-dasharray="' + st.dash + '"' : "") + (st.op ? ' opacity="' + st.op + '"' : "") + ' stroke-linejoin="round" stroke-linecap="round" points="' + sr.map(function (p) { return X(p.x).toFixed(1) + "," + Y(p.y).toFixed(1); }).join(" ") + '"/>';
-      if (c.low) {
-        var lx = daysBetween(c.top, c.low), near = sr.reduce(function (a, p) { return Math.abs(p.x - lx) < Math.abs(a.x - lx) ? p : a; }, sr[0]);
-        g += '<circle cx="' + X(lx).toFixed(1) + '" cy="' + Y(near.y).toFixed(1) + '" r="4.5" fill="var(--surf)" stroke="' + st.col + '" stroke-width="2"/>';
-        g += '<text x="' + X(lx).toFixed(1) + '" y="' + (Y(near.y) + (m === "fall" ? 15 : -9)).toFixed(1) + '" text-anchor="middle" style="font-size:10px">' + esc(c.short) + " low</text>";
-      }
+      cycEvents(c, sr).forEach(function (e) {
+        var ex = X(e.x), ey = Y(e.y);
+        if (e.t === "low") {
+          mk += '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="4.5" fill="var(--surf)" stroke="' + st.col + '" stroke-width="2"/>';
+          var ly = ey + (m === "fall" ? 15 : -9); if (ly < mt + 9) ly = ey + 15; if (ly > mt + ih - 2) ly = ey - 9;
+          if (e.own) mk += '<text x="' + ex.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" style="font-size:10px">' + esc(c.short) + " low</text>";
+        } else if (e.t === "top") mk += '<path d="M' + ex.toFixed(1) + "," + (ey - 5.5).toFixed(1) + "l5,8.5h-10z" + '" fill="var(--surf)" stroke="' + st.col + '" stroke-width="1.75" stroke-linejoin="round"/>';
+        else mk += '<path d="M' + ex.toFixed(1) + "," + (ey - 5).toFixed(1) + "l4.5,5l-4.5,5l-4.5,-5z" + '" fill="' + st.col + '" stroke="var(--surf)" stroke-width="1.25"/>';
+      });
       var last = sr[sr.length - 1];
-      if (c.id === "now") g += '<circle cx="' + X(last.x).toFixed(1) + '" cy="' + Y(last.y).toFixed(1) + '" r="6" fill="var(--accent)" stroke="var(--surf)" stroke-width="2.5"/>';
+      if (c.id === "now") mk += '<circle cx="' + X(last.x).toFixed(1) + '" cy="' + Y(last.y).toFixed(1) + '" r="6" fill="var(--accent)" stroke="var(--surf)" stroke-width="2.5"/>';
       var anc = X(last.x) + 6 > ml + iw - 40 ? "end" : "start";
       labs.push({ x: anc === "end" ? X(last.x) - 8 : X(last.x) + 6, y: Y(last.y) + (c.id === "now" ? -10 : 4), anc: anc, col: st.col, t: c.id === "now" ? "Now" : c.name });
     });
-    labs.sort(function (a, b) { return a.y - b.y; });
-    for (var li = 1; li < labs.length; li++) if (labs[li].anc === labs[li - 1].anc && Math.abs(labs[li].x - labs[li - 1].x) < 60 && labs[li].y - labs[li - 1].y < 13) labs[li].y = labs[li - 1].y + 13;
-    labs.forEach(function (l) { g += '<text x="' + l.x.toFixed(1) + '" y="' + Math.min(mt + ih - 2, Math.max(mt + 10, l.y)).toFixed(1) + '" text-anchor="' + l.anc + '" style="fill:' + l.col + ';font-weight:600">' + esc(l.t) + "</text>"; });
-    g += '<line id="cxh" x1="0" x2="0" y1="' + mt + '" y2="' + (mt + ih) + '" stroke="var(--muted)" stroke-dasharray="3 3" style="display:none"/></svg>';
+    g += mk;
+    // end labels: keep inside the chart, then spread labels that sit close together
+    labs.forEach(function (l) { l.y = Math.min(mt + ih - 4, Math.max(mt + 10, l.y)); });
+    labs.sort(function (p, q) { return p.y - q.y; });
+    function near(a, b) { return a.anc === b.anc && Math.abs(a.x - b.x) < 70; }
+    for (var li = 1; li < labs.length; li++) for (var lj = 0; lj < li; lj++) if (near(labs[li], labs[lj]) && labs[li].y - labs[lj].y < 13) labs[li].y = labs[lj].y + 13;
+    for (var lk = labs.length - 1; lk >= 0; lk--) if (labs[lk].y > mt + ih - 4) { labs[lk].y = mt + ih - 4; for (var lm = lk - 1; lm >= 0; lm--) if (near(labs[lm], labs[lk]) && labs[lk].y - labs[lm].y < 13) labs[lm].y = labs[lk].y - 13; }
+    labs.forEach(function (l) { g += '<text x="' + l.x.toFixed(1) + '" y="' + l.y.toFixed(1) + '" text-anchor="' + l.anc + '" style="fill:' + l.col + ';font-weight:600">' + esc(l.t) + "</text>"; });
+    g += '<line id="cxh" x1="0" x2="0" y1="' + mt + '" y2="' + (mt + ih) + '" stroke="var(--muted)" stroke-dasharray="3 3" style="display:none"/><g id="cxd" style="display:none">' +
+      all.map(function (L, i) { return '<circle data-i="' + i + '" r="4.5" fill="' + L.st.col + '" stroke="var(--surf)" stroke-width="2"/>'; }).join("") + "</g></svg>";
     var tip = $("cyc-tip"); box.innerHTML = g; box.appendChild(tip);
-    S.cgeo = { X: X, ml: ml, iw: iw, W: W, all: all, m: m };
+    S.cgeo = { X: X, Y: Y, ml: ml, iw: iw, W: W, all: all, m: m, X0: X0, X1: X1, a: a };
+    var lg = $("cyc-lg"); if (lg) lg.innerHTML = all.map(function (L) { return '<span><svg width="24" height="8" aria-hidden="true"><line x1="1" x2="23" y1="4" y2="4" stroke="' + L.st.col + '" stroke-width="' + Math.min(3, L.st.w) + '"' + (L.st.dash ? ' stroke-dasharray="' + L.st.dash + '"' : "") + (L.st.op ? ' opacity="' + L.st.op + '"' : "") + '/></svg>' + esc(L.c.id === "now" ? "Now" : L.c.name) + "</span>"; }).join("") +
+      '<span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="none" stroke="var(--muted)" stroke-width="1.75"/></svg>low</span><span><svg width="12" height="12" aria-hidden="true"><path d="M6,1.5l4.5,8h-9z" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round"/></svg>top</span><span><svg width="12" height="12" aria-hidden="true"><path d="M6,1.5l4,4.5l-4,4.5l-4,-4.5z" fill="var(--muted)"/></svg>halving</span>' +
+      '<span class="muted">Hover the chart: every cycle on the same day.</span>';
   }
   function cycPointer(e) {
     var G = S.cgeo; if (!G) return;
     var r = $("cyc-chart").getBoundingClientRect(), px = e.clientX - r.left;
     if (px < G.ml - 6 || px > G.ml + G.iw + 6) { cycHide(); return; }
-    var day = (px - G.ml) / G.iw * 800, h = '<span class="muted">Day ' + Math.round(day) + " after the top</span>";
-    G.all.forEach(function (L) {
-      var best = null, bd = 1e9; L.sr.forEach(function (p) { var dd = Math.abs(p.x - day); if (dd < bd) { bd = dd; best = p; } });
-      if (best && bd <= 10) h += "<span>" + esc(L.c.id === "now" ? "Now" : L.c.name) + ' <b class="mono">' + (G.m === "fall" ? "−" + Math.abs(best.y).toFixed(1) + "%" : Math.round(best.y)) + "</b>" + (best.live ? " (live)" : "") + "</span>";
+    var day = Math.round(G.X0 + Math.max(0, Math.min(1, (px - G.ml) / G.iw)) * (G.X1 - G.X0)), A = CYC_A[G.a];
+    var h = '<span class="muted">' + (day === 0 ? "Day of the " + A : day > 0 ? "Day " + day + " after the " + A : Math.abs(day) + " days before the " + A) + "</span>";
+    var dots = document.querySelectorAll("#cxd circle");
+    G.all.forEach(function (L, i) {
+      var y = cycAt(L.sr, day), near = cycNear(L.sr, day), dot = dots[i];
+      var anc = cycAnchor(L.c), d = anc ? addDays(anc, day) : null, live = L.c.id === "now" && near && near.live && Math.abs(near.x - day) <= 1;
+      if (y == null) {
+        if (dot) dot.style.display = "none";
+        if (L.c.id === "now" && day > L.sr[L.sr.length - 1].x) h += "<span>Now: not reached yet</span>";
+        return;
+      }
+      if (dot) { dot.setAttribute("cx", G.X(day).toFixed(1)); dot.setAttribute("cy", G.Y(y).toFixed(1)); dot.style.display = ""; }
+      h += '<span><i class="cyc-k" style="background:' + L.st.col + '"></i>' + esc(L.c.id === "now" ? "Now" : L.c.name) + ' <b class="mono">' + cycFmt(G.m, y) + "</b>" +
+        ' <span class="muted">' + (live ? "live" : d ? fdy(d) : "") + (near && near.p && G.m !== "fall" ? " · " + usd(near.p) : "") + "</span></span>";
     });
     var tip = $("cyc-tip"); tip.innerHTML = h; tip.style.display = "flex";
-    var xh = document.getElementById("cxh"); if (xh) { xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.style.display = ""; }
-    var tw = tip.offsetWidth, left = px + 12; if (left + tw > G.W) left = px - tw - 12;
+    var xh = document.getElementById("cxh"), xd = document.getElementById("cxd"), lx = G.X(day);
+    if (xh) { xh.setAttribute("x1", lx); xh.setAttribute("x2", lx); xh.style.display = ""; }
+    if (xd) xd.style.display = "";
+    var tw = tip.offsetWidth, left = lx + 12; if (left + tw > G.W) left = lx - tw - 12;
     tip.style.left = Math.max(0, left) + "px"; tip.style.top = "8px";
   }
-  function cycHide() { $("cyc-tip").style.display = "none"; var xh = document.getElementById("cxh"); if (xh) xh.style.display = "none"; }
+  function cycHide() { $("cyc-tip").style.display = "none"; var xh = document.getElementById("cxh"), xd = document.getElementById("cxd"); if (xh) xh.style.display = "none"; if (xd) xd.style.display = "none"; }
   $("cyc-chart").addEventListener("pointermove", cycPointer);
   $("cyc-chart").addEventListener("pointerdown", cycPointer);
   $("cyc-chart").addEventListener("pointerleave", cycHide);
-  $("cyc-metric").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.cycM = b.getAttribute("data-m"); sset("bbm.cycm", S.cycM); renderCyc(); });
-  $("cyc-2014").addEventListener("change", function () { S.c14 = this.checked; sset("bbm.c14", S.c14 ? "1" : "0"); renderCyc(); });
+  function setCycM(m) { if (!cycMOk(m)) return; S.cycM = m; sset("bbm.cycm", m); renderCyc(); }
+  function saveCycV() { sset("bbm.cycv", JSON.stringify(S.cycV)); renderCyc(); }
+  $("cyc-metric").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; setCycM(b.getAttribute("data-m")); });
+  $("cyc-sig").addEventListener("change", function () { setCycM(this.value || "fall"); });
+  $("cyc-align").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.cycV.a = b.getAttribute("data-a"); saveCycV(); });
+  $("cyc-span").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.cycV.s = +b.getAttribute("data-s"); saveCycV(); });
+  $("cyc-2014").addEventListener("change", function () { S.c14 = this.checked; sset("bbm.c14", S.c14 ? "1" : "0"); renderCyc(); syncHc(); renderHistory(); });
 
   function renderCycTable() {
-    var dNow = daysBetween(NOWC.top, todayCbr()), c18 = CYCLES[1], c22 = CYCLES[2];
-    var cols = [
-      { h: "Now", hs: "Now", sub: "day " + dNow, kind: "live" },
-      { h: "2017–18", hs: "’18", sub: "day " + dNow, row: histNear(addDays(c18.top, dNow)), c: c18 },
-      { h: "2021–22", hs: "’22", sub: "day " + dNow, row: histNear(addDays(c22.top, dNow)), c: c22 },
-      { h: "2018 low", hs: "’18 low", sub: fd(c18.low), row: histLowRow(c18.low), c: c18, low: true },
-      { h: "2022 low", hs: "’22 low", sub: fd(c22.low), row: histLowRow(c22.low), c: c22, low: true }
-    ];
+    var a = S.cycV.a, aNow = cycAnchor(NOWC), dNow = aNow ? daysBetween(aNow, todayCbr()) : 0;
+    var dl = dNow < 0 ? "−" + Math.abs(dNow) : String(dNow);
+    var past = CYCLES.filter(function (c) { return c.id !== "now" && (c.id !== "c14" || S.c14); }), cols = [];
+    past.forEach(function (c) {
+      var an = cycAnchor(c);
+      cols.push({ id: c.id, sub: "day " + dl, ss: "d" + dl, row: an ? histNear(addDays(an, dNow)) : null, c: c, gs: true, lab: c.name + " day " + dl });
+      cols.push({ id: c.id, sub: "low · " + fd(c.low), ss: "low", row: histLowRow(c.low), c: c, low: true, lab: c.low.slice(0, 4) + " low (" + c.low + ")" });
+    });
+    cols.push({ id: "now", kind: "live", gs: true, lab: "Now (live, day " + dl + ")" });
+    S.cycHead = ["Measure"].concat(cols.map(function (c) { return c.lab; }));
     var P = liveP() || S.latest.price, lp = parts(S.latest, liveRaw(S.latest, P)), lraw = liveRaw(S.latest, P);
-    function cell(v, col, txt, tip) {
-      if (v == null) return '<td class="cc na">—</td>';
-      return '<td class="cc"><span class="cv tip" tabindex="0" data-tip="' + esc(tip) + '" style="background:' + col + ";color:" + txtOn(/^#/.test(col) ? col : "#888888") + '">' + esc(txt) + "</span></td>";
+    function tdo(c, cls) { return '<td class="' + cls + (c.gs ? " gs" : "") + '"' + (c.gs ? ' style="--cy:' + CYC_COL[c.id] + '"' : "") + ">"; }
+    function cell(c, v, col, txt, tip) {
+      if (v == null) return tdo(c, "cc na") + "—</td>";
+      return tdo(c, "cc") + '<span class="cv tip" tabindex="0" data-tip="' + esc(tip) + '" style="background:' + col + ";color:" + txtOn(/^#/.test(col) ? col : "#888888") + '">' + esc(txt) + "</span></td>";
     }
-    var h = "<thead><tr><th>Measure</th>" + cols.map(function (c) { return '<th class="r"><span class="hs">' + esc(c.h) + '</span><span class="ss">' + esc(c.hs) + '</span><span class="th-sub">' + esc(c.sub) + "</span></th>"; }).join("") + "</tr></thead><tbody>";
+    var h = '<thead><tr><th rowspan="2">Measure</th>' + past.map(function (c) { return '<th colspan="2" class="cg gs" style="--cy:' + CYC_COL[c.id] + '"><span class="cg-n">' + cycSw(c.id) + '<span class="hs">' + esc(c.name) + '</span><span class="ss">' + esc(c.short) + "</span></span></th>"; }).join("") +
+      '<th rowspan="2" class="cg gs r" style="--cy:' + CYC_COL.now + '"><span class="cg-n">' + cycSw("now") + 'Now</span><span class="th-sub">day ' + esc(dl) + "</span></th></tr><tr>" +
+      cols.filter(function (c) { return c.id !== "now"; }).map(function (c) { return '<th class="r' + (c.gs ? " gs" : "") + '" style="--cy:' + CYC_COL[c.id] + '"><span class="th-sub"><span class="hs">' + esc(c.sub) + '</span><span class="ss">' + esc(c.ss) + "</span></span></th>"; }).join("") + "</tr></thead><tbody>";
+    function when(c) { return c.kind === "live" ? "Now (live)" : c.c.name + (c.low ? ", week of the " + c.c.low.slice(0, 4) + " low (" + fdy(c.row ? c.row.d : c.c.low) + ")" : ", week of " + fdy(c.row ? c.row.d : "")); }
     // fall
     h += '<tr class="hd"><td>Fall from the top</td>' + cols.map(function (c) {
       var v = c.kind === "live" ? (P / NOWC.topP - 1) * 100 : c.low ? (c.c.lowP / c.c.topP - 1) * 100 : c.row ? (c.row.p / c.c.topP - 1) * 100 : null;
-      return v == null ? '<td class="cc na">—</td>' : '<td class="cc mono r">' + "−" + Math.abs(v).toFixed(1) + "%</td>";
+      return v == null ? tdo(c, "cc na") + "—</td>" : tdo(c, "cc mono r") + "−" + Math.abs(v).toFixed(1) + "%</td>";
     }).join("") + "</tr>";
     // value
     h += '<tr class="hd"><td><span class="tip" tabindex="0" data-tipk="score">Value score</span></td>' + cols.map(function (c) {
       var v = c.kind === "live" ? lp.total : c.row ? histVal(c.row) : null;
-      return cell(v, bandCol(v), v == null ? "" : String(Math.round(v)), (c.kind === "live" ? "Live" : "Week of " + fdy(c.row ? c.row.d : "")) + ": value " + (v == null ? "—" : Math.round(v) + " · " + bandName(v)));
+      return cell(c, v, bandCol(v), v == null ? "" : String(Math.round(v)), when(c) + ": value " + (v == null ? "—" : Math.round(v) + " · " + bandName(v)));
     }).join("") + "</tr>";
     // bottom in
     h += '<tr class="hd"><td><span class="tip" tabindex="0" data-tipk="bi">Bottom in</span></td>' + cols.map(function (c) {
       var v = c.kind === "live" ? (S.biNow ? S.biNow.s : null) : c.row ? c.row.bi : null;
-      return cell(v, biCol(v), v == null ? "" : String(Math.round(v)), (c.kind === "live" ? "Live" : "Week of " + fdy(c.row ? c.row.d : "")) + ": bottom in " + (v == null ? "—" : Math.round(v) + " · " + biName(v)));
+      return cell(c, v, biCol(v), v == null ? "" : String(Math.round(v)), when(c) + ": bottom in " + (v == null ? "—" : Math.round(v) + " · " + biName(v)));
     }).join("") + "</tr>";
-    h += '<tr class="sepr"><td colspan="6"></td></tr>';
+    h += '<tr class="sepr"><td colspan="' + (cols.length + 1) + '"></td></tr>';
     IND.forEach(function (ind) {
       h += '<tr><td><span class="tip" tabindex="0" data-tipk="ind-' + ind.k + '">' + esc(ind.name) + "</span></td>" + cols.map(function (c) {
-        var v, rd, when;
-        if (c.kind === "live") { v = lp.p[ind.k]; rd = ind.read(lraw); when = "Live"; }
-        else if (c.row) { var hp = histParts(c.row); v = hp.p[ind.k]; rd = ind.read(rowRaw(c.row)); when = "Week of " + fdy(c.row.d); }
-        else { v = null; }
-        return cell(v, bandCol(v), v == null ? "" : String(Math.round(v)), (when || "") + ": " + ind.name + " " + (rd || "—") + " → score " + (v == null ? "—" : Math.round(v)));
+        var v = null, rd = null;
+        if (c.kind === "live") { v = lp.p[ind.k]; rd = ind.read(lraw); }
+        else if (c.row) { var hp = histParts(c.row); v = hp.p[ind.k]; rd = ind.read(rowRaw(c.row)); }
+        return cell(c, v, bandCol(v), v == null ? "" : String(Math.round(v)), when(c) + ": " + ind.name + " " + (rd || "—") + " → score " + (v == null ? "—" : Math.round(v)));
       }).join("") + "</tr>";
     });
     $("cyc-t").innerHTML = h + "</tbody>";
-    $("cyc-note").textContent = "Scores use " + (S.lv === "adj" ? "small-cycle" : "classic") + " levels. Past columns use the weekly reading nearest that day. Leverage data starts in 2023, so it is blank for past cycles. Hover a cell for the reading.";
+    $("cyc-note").textContent = "Columns run from the oldest cycle to now. Each past cycle has two: the same day after its " + CYC_A[a] + " as today, and the week of its low. Scores use " + (S.lv === "adj" ? "small-cycle" : "classic") + " levels and the weekly reading nearest each day. Leverage data starts in 2023, so it is blank for past cycles. Tick Add 2014–15 for the oldest cycle. Hover a cell for the reading.";
   }
 
   // ---------- controls ----------
   var qs = new URLSearchParams(location.search);
   S.skinSel = qs.get("skin") || sget("bbm.skin") || "midnight";
   S.cb = (qs.get("cb") || sget("bbm.cb")) === "1";
-  $("skin").value = S.skinSel; if ($("skin").value !== S.skinSel) { S.skinSel = "midnight"; $("skin").value = "midnight"; }
-  $("skin").addEventListener("change", function () { S.skinSel = this.value; sset("bbm.skin", S.skinSel); applySkin(); });
+  // your saved themes sit in the skin list, under "My themes"
+  function fillSkinSel() {
+    var sel = $("skin"), B = window.BVMPrefs; if (!sel) return;
+    var og = document.getElementById("sk-th"); if (og) og.remove();
+    var ts = B && B.themes ? B.themes() : [];
+    if (ts.length) {
+      og = document.createElement("optgroup"); og.id = "sk-th"; og.label = "My themes";
+      ts.forEach(function (t) { var o = document.createElement("option"); o.value = "t:" + t.id; o.textContent = t.name || "My theme"; og.appendChild(o); });
+      sel.appendChild(og);
+    }
+    sel.value = S.skinSel;
+  }
+  fillSkinSel();
+  if ($("skin").value !== S.skinSel) { S.skinSel = "midnight"; $("skin").value = "midnight"; }
+  // a theme brings its score colours with it
+  function useThemePal(t) {
+    var B = window.BVMPrefs; if (!B || !t || !t.pal) return;
+    if (t.pal.id === "cb") { S.cb = true; sset("bbm.cb", "1"); B.save({ id: "cb" }); B.apply({ id: "default" }); }
+    else { S.cb = false; sset("bbm.cb", "0"); B.save(t.pal); B.apply(t.pal); }
+  }
+  function pickSkin(v) {
+    S.skinSel = v; sset("bbm.skin", v);
+    if (/^t:/.test(v) && window.BVMPrefs) useThemePal(window.BVMPrefs.themeById(v.slice(2)));
+    fillSkinSel(); applySkin();
+  }
+  $("skin").addEventListener("change", function () { pickSkin(this.value); });
   if (!window.BVMPrefs) $("cb").addEventListener("click", function () { S.cb = !S.cb; sset("bbm.cb", S.cb ? "1" : "0"); applySkin(); });
   if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (S.skinSel === "auto") applySkin(); });
+  function syncRanges() {
+    Array.prototype.forEach.call(document.querySelectorAll("#ranges button"), function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-r") === String(S.range) ? "true" : "false"); });
+    Array.prototype.forEach.call(document.querySelectorAll("#hlay button"), function (x) { x.setAttribute("aria-pressed", S.hlay[x.getAttribute("data-l")] ? "true" : "false"); });
+  }
   $("ranges").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    S.range = +b.getAttribute("data-r");
-    Array.prototype.forEach.call(this.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-    renderHistory();
+    var r = b.getAttribute("data-r"); S.range = r === "cyc" ? "cyc" : +r; sset("bbm.hrange", String(S.range)); S.hzoom = null;
+    syncRanges(); renderHistory();
   });
+  $("hlay").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-l]"); if (!b) return;
+    var k = b.getAttribute("data-l"); S.hlay[k] = S.hlay[k] ? 0 : 1; sset("bbm.hlay", JSON.stringify(S.hlay));
+    syncRanges(); renderHistory();
+  });
+  $("hz-reset").addEventListener("click", hzReset);
+  syncRanges();
+  (function () {
+    function save() { sset("bbm.hcmp", JSON.stringify(S.hcmp)); syncHc(); renderHistory(); }
+    $("hc-on").addEventListener("click", function () { S.hcmp.on = S.hcmp.on ? 0 : 1; S.hzoom = null; save(); });
+    $("hc-a").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || b.disabled) return; S.hcmp.a = b.getAttribute("data-a"); S.hzoom = null; save(); });
+    $("hc-ah").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.hcmp.ah = +b.getAttribute("data-ah"); S.hzoom = null; save(); });
+    $("hc-2014").addEventListener("change", function () { S.c14 = this.checked; sset("bbm.c14", S.c14 ? "1" : "0"); syncHc(); renderHistory(); if (S.tab === "cyc") renderCyc(); });
+    syncHc();
+  })();
+  // ---------- value waterfall: every cycle's 16 signals, week by week, like an RF waterfall ----------
+  // One panel per cycle, oldest on the left. Columns are the signals, heaviest weight on the left; a column's width is its weight
+  // (or all the same with Equal widths), and a bar over each column shows its type. Rows are weeks from each cycle's top, read
+  // downwards, lined up by the same anchor as the past-cycle lines. Colour is each signal's 0-100 score.
+  // Bottom signature: the average 16-signal pattern within 4 weeks of past lows. Each past cycle is matched against the OTHER
+  // cycles' lows only, so its own low is a fair test. Bottom match = 100 minus the weighted average gap to that signature.
+  // Two strips on the right, on the same rows: the value score and the bottom match (Now as profile bars, past cycles as lines).
+  var WF_GRP = {}; SIG_GRP.forEach(function (gp) { gp.ks.forEach(function (k) { WF_GRP[k] = gp; }); });
+  var WF_GCOL = { cost: "var(--gcost)", stress: "var(--gstress)", trend: "var(--gtrend)" };
+  function wfNear(rows, d, tol) {
+    var lo = 0, hi = rows.length - 1; if (hi < 0) return null;
+    while (hi - lo > 1) { var m = (lo + hi) >> 1; if (rows[m].d <= d) lo = m; else hi = m; }
+    var a = rows[lo], b = rows[hi], q = Math.abs(daysBetween(a.d, d)) <= Math.abs(daysBetween(b.d, d)) ? a : b;
+    return Math.abs(daysBetween(q.d, d)) <= tol ? q : null;
+  }
+  function wfParts(o) { if (!o.hp) o.hp = {}; if (!o.hp[S.lv]) o.hp[S.lv] = histParts(o); return o.hp[S.lv]; }
+  function wfMean(p) { var n = 0, t = 0; IND.forEach(function (d) { if (p[d.k] != null) { n++; t += p[d.k]; } }); return n ? t / n : null; }
+  // the average pattern within 4 weeks of each listed cycle's low; each cycle counts the same
+  function wfSig(list) {
+    var acc = {}, n = {};
+    list.forEach(function (c) {
+      var cs = {}, cn = {}, a = addDays(c.low, -28), b = addDays(c.low, 28);
+      S.hist.rows.forEach(function (o) { if (o.live || o.d < a || o.d > b) return; var p = wfParts(o).p; IND.forEach(function (d) { if (p[d.k] != null) { cs[d.k] = (cs[d.k] || 0) + p[d.k]; cn[d.k] = (cn[d.k] || 0) + 1; } }); });
+      IND.forEach(function (d) { if (cn[d.k]) { acc[d.k] = (acc[d.k] || 0) + cs[d.k] / cn[d.k]; n[d.k] = (n[d.k] || 0) + 1; } });
+    });
+    var sig = {}; IND.forEach(function (d) { sig[d.k] = n[d.k] ? acc[d.k] / n[d.k] : null; }); return sig;
+  }
+  function wfMatch(p, sig) {
+    var t = 0, w = 0;
+    IND.forEach(function (d) { if (p[d.k] == null || sig[d.k] == null) return; var ww = S.wfEq ? 1 : d.w; t += ww * Math.abs(p[d.k] - sig[d.k]); w += ww; });
+    return w ? 100 - t / w : null;
+  }
+  function wfData() {
+    if (!S.hist) return null;
+    var a = S.hcmp.a, aNow = hcAnchor(NOWC, a); if (!aNow) return null;
+    var today = utcToday(), yToday = daysBetween(aNow, today), cyc = [];
+    var past = CYCLES.filter(function (c) { return c !== NOWC && (c.id !== "c14" || S.c14); });
+    CYCLES.filter(function (c) { return c.id !== "c14" || S.c14; }).forEach(function (c) {
+      var an = c === NOWC ? aNow : hcAnchor(c, a); if (!an) return;
+      var sc = hcScale(c, a), ci = CYCLES.indexOf(c), r1 = ci < CYCLES.length - 1 ? CYCLES[ci + 1].top : "9999";
+      var rows = S.hist.rows.filter(function (o) { return o.d >= c.top && o.d < r1 && !o.live; });
+      if (!rows.length) return;
+      var others = past.filter(function (k) { return k !== c; });
+      cyc.push({ c: c, an: an, sc: sc, rows: rows, y0: Math.round(daysBetween(an, c.top) * sc), y1: c === NOWC ? yToday : Math.round(daysBetween(an, rows[rows.length - 1].d) * sc), sig: others.length ? wfSig(others) : null });
+    });
+    if (!cyc.length) return null;
+    var eY = S.elow ? daysBetween(aNow, addDays(NOWC.top, S.elow)) : null;
+    var yMin = Math.floor(Math.min.apply(null, cyc.map(function (q) { return q.y0; })) / 7) * 7, yMax = Math.max(yToday + S.hcmp.ah, eY != null ? eY + 28 : -1e9), ys = [];
+    for (var y = yMin; y <= yMax; y += 7) ys.push(y);
+    cyc.forEach(function (q) {
+      q.cells = ys.map(function (y) {
+        if (y < q.y0 - 3 || y > q.y1 + 3) return null;
+        var o = wfNear(q.rows, addDays(q.an, Math.round(y / q.sc)), 4); if (!o) return null;
+        var hp = wfParts(o); return { o: o, p: hp.p, v: S.wfEq ? wfMean(hp.p) : hp.total, m: q.sig ? wfMatch(hp.p, q.sig) : null };
+      });
+      if (q.c !== NOWC && q.sig) { var lo = wfNear(q.rows, q.c.low, 4); q.lowM = lo ? wfMatch(wfParts(lo).p, q.sig) : null; }
+    });
+    return { a: a, aNow: aNow, yToday: yToday, eY: eY, ys: ys, cyc: cyc };
+  }
+  function renderWaterfall() {
+    var box = $("wf-sc"); if (!box) return;
+    var D = wfData();
+    if (!D) { box.innerHTML = '<p class="sub" style="padding:16px 0">' + (S.hist ? (S.hcmp.a === "v60" ? "No close at Value 60 yet in this bear market to line the cycles up by." : "Nothing to line up by yet.") : "Loading the past cycles…") + "</p>"; S.wfgeo = null; return; }
+    var cw = $("wf").clientWidth || 800, N = D.cyc.length, wide = cw >= 700;
+    var ml = 58, mt = 50, gap = 10, trW = wide ? 120 : 92, sgH = 12;
+    var pw = Math.max(wide ? 110 : 128, Math.floor((cw - ml - 2 * trW - gap * (N + 1) - 2) / N));
+    var nR = D.ys.length, rh = Math.max(3, Math.min(8, Math.floor(540 / nR))), ih = nR * rh, sgY = mt + ih + 8, H = sgY + sgH + 6;
+    var W = ml + N * (pw + gap) + trW + gap + trW + 2;
+    var ws = IND.map(function (d) { return S.wfEq ? 1 : d.w; }), wsum = ws.reduce(function (x, y) { return x + y; }, 0), cum = [0];
+    ws.forEach(function (w, k) { cum.push(cum[k] + w); });
+    var pal = []; for (var v = 0; v <= 100; v++) pal.push(smoothCol(v));
+    function PC(s) { return pal[Math.round(Math.max(0, Math.min(100, s)))]; }
+    function YD(y) { return mt + (y - D.ys[0]) / 7 * rh + rh / 2; }
+    function PX(i) { return ml + i * (pw + gap); }
+    var tx0 = PX(N), mx0 = tx0 + trW + gap, xr = mx0 + trW, yEnd = D.ys[D.ys.length - 1];
+    function inY(y) { return y != null && y >= D.ys[0] && y <= yEnd; }
+    var lab = { top: "top", low: "low", halv: "halving", v60: "first 60", exp: "top" }[D.a];
+    var g = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Value waterfall: each cycle\'s 16 signals week by week, with the value score and the bottom match on the right">';
+    // labels on the left: the anchor, today and your expected low first, then day counts where there is room
+    var marks = [];
+    if (inY(0)) marks.push({ y: YD(0), t: lab, st: "fill:var(--ink)" });
+    marks.push({ y: YD(D.yToday), t: "today", st: "fill:var(--accent);font-weight:600" });
+    if (inY(D.eY)) marks.push({ y: YD(D.eY), t: "your low", st: "fill:var(--ink);font-weight:600" });
+    marks.sort(function (a, b) { return a.y - b.y; });
+    for (var mi = 1; mi < marks.length; mi++) if (marks[mi].y - marks[mi - 1].y < 11) marks[mi].y = marks[mi - 1].y + 11;
+    var step = [28, 56, 91, 182, 364].filter(function (s) { return s / 7 * rh >= 18; })[0] || 364;
+    for (var yl = Math.ceil(D.ys[0] / step) * step; yl <= yEnd; yl += step) {
+      var yp = YD(yl); if (marks.some(function (m) { return Math.abs(m.y - yp) < 12; })) continue;
+      g += '<text x="' + (ml - 6) + '" y="' + yp.toFixed(1) + '" text-anchor="end" dominant-baseline="middle" style="font-size:10.5px">' + (yl > 0 ? "+" : yl < 0 ? "−" : "") + Math.abs(yl) + "</text>";
+    }
+    marks.forEach(function (m) { g += '<text x="' + (ml - 6) + '" y="' + m.y.toFixed(1) + '" text-anchor="end" dominant-baseline="middle" style="font-size:10px;' + m.st + '">' + m.t + "</text>"; });
+    g += '<text x="' + (ml - 6) + '" y="15" text-anchor="end" style="font-size:10px">days</text>';
+    g += '<text x="' + (ml - 6) + '" y="' + (sgY + sgH / 2).toFixed(1) + '" text-anchor="end" dominant-baseline="middle" style="font-size:9.5px">signature</text>';
+    // one panel per cycle
+    D.cyc.forEach(function (q, i) {
+      var x0 = PX(i), c = q.c, col = CYC_COL[c.id];
+      function CX(k) { return x0 + pw * cum[k] / wsum; }
+      g += '<text x="' + x0 + '" y="15" style="font-size:12px;font-weight:600;fill:var(--ink)">' + esc(c === NOWC ? "Now" : c.name) + "</text>";
+      if (c !== NOWC && pw >= 150) g += '<text x="' + (x0 + pw) + '" y="15" text-anchor="end" style="font-size:10.5px">low ' + (pw >= 220 ? fd(c.low) : MON[+c.low.slice(5, 7) - 1]) + " ’" + c.low.slice(2, 4) + (q.sc !== 1 ? " · ×" + q.sc.toFixed(2) : "") + "</text>";
+      g += '<line x1="' + x0 + '" x2="' + (x0 + pw) + '" y1="24" y2="24" stroke="' + col + '" stroke-width="3"' + (CYC_DASH[c.id] ? ' stroke-dasharray="' + CYC_DASH[c.id] + '"' : "") + "/>";
+      // signal-type bars over the columns
+      IND.forEach(function (d, k) { var xa = CX(k), xb = CX(k + 1); g += '<rect x="' + (xa + 0.4).toFixed(1) + '" y="' + (mt - 12) + '" width="' + Math.max(1, xb - xa - 1.2).toFixed(1) + '" height="6" rx="1" fill="' + WF_GCOL[WF_GRP[d.k] ? WF_GRP[d.k].k : "stress"] + '"/>'; });
+      g += '<rect x="' + x0 + '" y="' + mt + '" width="' + pw + '" height="' + ih + '" fill="var(--surf2)"/><rect x="' + x0 + '" y="' + sgY + '" width="' + pw + '" height="' + sgH + '" fill="var(--surf2)"/>';
+      var r = '<g shape-rendering="crispEdges">';
+      q.cells.forEach(function (cell, ri) {
+        if (!cell) return;
+        var yy = mt + ri * rh;
+        IND.forEach(function (d, k) { var sv = cell.p[d.k]; if (sv == null) return; var xa = CX(k), xb = CX(k + 1); r += '<rect x="' + xa.toFixed(1) + '" y="' + yy + '" width="' + (xb - xa + 0.4).toFixed(1) + '" height="' + rh + '" fill="' + PC(sv) + '"/>'; });
+      });
+      // the bottom signature this panel is matched against
+      if (q.sig) IND.forEach(function (d, k) { var sv = q.sig[d.k]; if (sv == null) return; var xa = CX(k), xb = CX(k + 1); r += '<rect x="' + xa.toFixed(1) + '" y="' + sgY + '" width="' + (xb - xa + 0.4).toFixed(1) + '" height="' + sgH + '" fill="' + PC(sv) + '"/>'; });
+      g += r + "</g>";
+      // thin gaps between columns so the signals read as bins
+      for (var k = 1; k < IND.length; k++) { var xs = CX(k).toFixed(1); g += '<line x1="' + xs + '" x2="' + xs + '" y1="' + mt + '" y2="' + (sgY + sgH) + '" stroke="var(--surf)" stroke-width="1"/>'; }
+      if (c !== NOWC) { var yLow = Math.round(daysBetween(q.an, c.low) * q.sc); if (inY(yLow)) g += '<line x1="' + (x0 - 3) + '" x2="' + (x0 + pw + 3) + '" y1="' + YD(yLow).toFixed(1) + '" y2="' + YD(yLow).toFixed(1) + '" stroke="' + col + '" stroke-width="2.5"/>'; }
+      else if (D.yToday < yEnd - 21 && pw > 100) g += '<text x="' + (x0 + pw / 2) + '" y="' + (YD(D.yToday) + 18).toFixed(1) + '" text-anchor="middle" style="font-size:10.5px">' + (pw > 200 ? "Past cycles: what came next" : "What came next") + "</text>";
+    });
+    // the two strips: value score and bottom match; Now as profile bars, past cycles as lines
+    function strip(x0, title, get, sx, grid, bandZ, barFill) {
+      var s = '<text x="' + x0 + '" y="15" style="font-size:12px;font-weight:600;fill:var(--ink)">' + title + "</text>";
+      bandZ.forEach(function (z) { s += '<rect x="' + sx(z[0]).toFixed(1) + '" y="' + mt + '" width="' + (sx(z[1]) - sx(z[0])).toFixed(1) + '" height="' + ih + '" fill="var(--b' + z[2] + ')" opacity="' + z[3] + '"/>'; });
+      grid.forEach(function (t) { s += '<line x1="' + sx(t).toFixed(1) + '" x2="' + sx(t).toFixed(1) + '" y1="' + mt + '" y2="' + (mt + ih) + '" stroke="var(--line)"/><text x="' + sx(t).toFixed(1) + '" y="' + (mt - 18) + '" text-anchor="middle" style="font-size:10px">' + t + "</text>"; });
+      var bars = "";
+      D.cyc.forEach(function (q) {
+        if (q.c !== NOWC) return;
+        q.cells.forEach(function (cell, ri) { var vv = cell ? get(cell) : null; if (vv == null) return; bars += '<rect x="' + x0 + '" y="' + (mt + ri * rh) + '" width="' + Math.max(0.5, sx(vv) - x0).toFixed(1) + '" height="' + (rh > 4 ? rh - 1 : rh) + '" fill="' + barFill(vv) + '"/>'; });
+      });
+      s += '<g shape-rendering="crispEdges" opacity=".85">' + bars + "</g>";
+      D.cyc.forEach(function (q) {
+        var c = q.c; if (c === NOWC) return;
+        var segs = [], cur = null;
+        q.cells.forEach(function (cell, ri) { var vv = cell ? get(cell) : null; if (vv == null) { cur = null; return; } if (!cur) { cur = []; segs.push(cur); } cur.push(sx(vv).toFixed(1) + "," + (mt + ri * rh + rh / 2).toFixed(1)); });
+        segs.forEach(function (sg) { if (sg.length > 1) s += '<polyline fill="none" stroke="' + CYC_COL[c.id] + '" stroke-width="' + (c.id === "c14" ? 1.6 : 1.9) + '"' + (CYC_DASH[c.id] ? ' stroke-dasharray="' + CYC_DASH[c.id] + '"' : "") + ' stroke-linejoin="round" stroke-linecap="round" points="' + sg.join(" ") + '"/>'; });
+        var yLow = Math.round(daysBetween(q.an, c.low) * q.sc), li = Math.round((yLow - D.ys[0]) / 7), lc = q.cells[li], lv = lc ? get(lc) : null;
+        if (lv != null) s += '<circle cx="' + sx(lv).toFixed(1) + '" cy="' + YD(yLow).toFixed(1) + '" r="3.5" fill="var(--surf)" stroke="' + CYC_COL[c.id] + '" stroke-width="2"/>';
+      });
+      return s;
+    }
+    function SX(s) { return tx0 + Math.max(0, Math.min(100, s)) / 100 * trW; }
+    function MX(s) { return mx0 + Math.max(0, Math.min(1, (s - 30) / 70)) * trW; }
+    g += strip(tx0, S.wfEq ? "Average" : "Value", function (cell) { return cell.v; }, SX, [0, 60, 90], [[60, 75, 3, .10], [75, 90, 4, .12], [90, 100, 5, .16]], PC);
+    g += strip(mx0, trW >= 110 ? "Bottom match" : "Match", function (cell) { return cell.m; }, MX, [50, 75, 90], [], function () { return "var(--accent)"; });
+    // the anchor, your expected low and today, across every panel and both strips
+    if (inY(0)) g += '<line x1="' + (ml - 4) + '" x2="' + xr + '" y1="' + YD(0).toFixed(1) + '" y2="' + YD(0).toFixed(1) + '" stroke="var(--ink)" stroke-dasharray="4 3" opacity=".7"/>';
+    if (inY(D.eY)) g += '<line x1="' + (ml - 4) + '" x2="' + xr + '" y1="' + YD(D.eY).toFixed(1) + '" y2="' + YD(D.eY).toFixed(1) + '" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="8 4"/>';
+    g += '<line x1="' + (ml - 4) + '" x2="' + xr + '" y1="' + YD(D.yToday).toFixed(1) + '" y2="' + YD(D.yToday).toFixed(1) + '" stroke="var(--accent)" stroke-width="2"/>';
+    g += '<rect id="wf-hl" x="' + ml + '" y="0" width="' + (xr - ml) + '" height="' + rh + '" fill="none" stroke="var(--ink)" stroke-width="1.25" style="display:none"/></svg>';
+    box.innerHTML = g;
+    S.wfgeo = { D: D, ml: ml, mt: mt, rh: rh, pw: pw, gap: gap, tx0: tx0, mx0: mx0, trW: trW, N: N, cum: cum, wsum: wsum, W: W, sgY: sgY, sgH: sgH };
+    // the key under the chart
+    var key = $("wf-key"); if (!key) return;
+    var nq = D.cyc.filter(function (q) { return q.c === NOWC; })[0], nowC = null;
+    if (nq) for (var k2 = Math.min(nq.cells.length - 1, Math.round((D.yToday - D.ys[0]) / 7)); k2 >= 0 && !nowC; k2--) if (nq.cells[k2] && nq.cells[k2].m != null) nowC = nq.cells[k2];
+    var pastQ = D.cyc.filter(function (q) { return q.c !== NOWC; }), eDate = S.elow ? fdy(addDays(NOWC.top, S.elow)) : "";
+    var txt = "Columns, left to right" + (S.wfEq ? " (all the same width)" : " (width = weight)") + ": " + IND.map(function (d) { return d.name + " " + d.w; }).join(" · ") +
+      ". Colour is each signal's 0–100 score: blue reads like past cycle lows, red is not cheap, grey is no data. " +
+      (D.a === "exp" ? "Past cycles are stretched (" + pastQ.map(function (q) { return q.c.name + " ×" + q.sc.toFixed(2); }).join(", ") + ") so their top and low land on this cycle's top and your expected low, day " + S.elow + " (" + eDate + "). Your scenario, saved on this device only: not a forecast. "
+        : "Rows are weeks from each cycle's top, lined up by the " + HCMP_A[D.a] + " (" + fdy(D.aNow) + (D.a === "low" ? ", the low so far" : "") + "). " + (S.elow ? "The dashed line is your expected low, day " + S.elow + " (" + eDate + "): your scenario, saved on this device only. " : "")) +
+      "The orange line is today. A coloured line marks each past cycle's low. " +
+      "Signature row: the bottom signature each panel is matched against, the average pattern within 4 weeks of the other cycles' lows (all past lows for Now). " +
+      "Bottom match: how close each week's signals are to it (100 = the same)" + (pastQ.some(function (q) { return q.lowM != null; }) ? ". At their own lows: " + pastQ.filter(function (q) { return q.lowM != null; }).map(function (q) { return q.c.name + " " + Math.round(q.lowM) + "%"; }).join(", ") : "") + (nowC ? ". Now (week to " + fd(nowC.o.d) + "): " + Math.round(nowC.m) + "%" : "") +
+      ". Now is drawn as bars, past cycles as lines. Weekly readings. Only three past cycles, and they overlap: a guide, not a forecast.";
+    key.innerHTML = '<span class="wf-gk">' + SIG_GRP.map(function (gp) { return '<span><i style="background:' + WF_GCOL[gp.k] + '"></i>' + esc(gp.name) + "</span>"; }).join("") + "</span>" + esc(txt);
+  }
+  function wfPointer(e) {
+    var G = S.wfgeo, tip = $("wf-tip"); if (!G) return;
+    var svg = $("wf-sc").querySelector("svg"); if (!svg) return;
+    var r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, D = G.D, hl = document.getElementById("wf-hl");
+    var onSig = y >= G.sgY - 2 && y <= G.sgY + G.sgH + 2, ri = Math.floor((y - G.mt) / G.rh);
+    if (!onSig && (ri < 0 || ri >= D.ys.length) || x < G.ml - 50 || x > G.W) { wfHide(); return; }
+    var pi = Math.floor((x - G.ml) / (G.pw + G.gap)), inPanel = x >= G.ml && pi >= 0 && pi < G.N && (x - G.ml) - pi * (G.pw + G.gap) <= G.pw, h = "";
+    function colAt() { var fx = ((x - G.ml) - pi * (G.pw + G.gap)) / G.pw * G.wsum, k = 0; while (k < IND.length - 1 && G.cum[k + 1] <= fx) k++; return IND[k]; }
+    function grpOf(d) { return WF_GRP[d.k] ? WF_GRP[d.k].name.toLowerCase() : ""; }
+    if (onSig) {
+      if (hl) hl.style.display = "none";
+      if (!inPanel) { wfHide(); return; }
+      var qs2 = D.cyc[pi], d2 = colAt(), sv2 = qs2.sig ? qs2.sig[d2.k] : null;
+      h = '<span class="muted">Bottom signature for ' + esc(qs2.c === NOWC ? "Now" : qs2.c.name) + "</span><span>" + (qs2.c === NOWC ? "Average of all past lows shown" : "Average of the other cycles' lows") + "</span>" +
+        '<span><i class="cyc-k" style="background:' + (sv2 == null ? "var(--surf2)" : smoothCol(sv2)) + '"></i>' + esc(d2.name) + ' <b class="mono">' + (sv2 == null ? "—" : Math.round(sv2)) + "</b></span>";
+    } else {
+      if (hl) { hl.setAttribute("y", G.mt + ri * G.rh); hl.style.display = ""; }
+      var yd = D.ys[ri], anc = HCMP_A[D.a];
+      h = '<span class="muted">' + (yd === 0 ? "Day of the " + anc : Math.abs(yd) + " days " + (yd > 0 ? "after" : "before") + " the " + anc) + (D.a === "exp" ? " (past cycles stretched)" : "") + "</span>";
+      if (inPanel) {
+        var q = D.cyc[pi], cell = q.cells[ri], c = q.c, ind = colAt();
+        h += '<span><i class="cyc-k" style="background:' + CYC_COL[c.id] + '"></i><b>' + esc(c === NOWC ? "Now" : c.name) + "</b> · " + (cell ? fdy(cell.o.d) : fdy(addDays(q.an, Math.round(yd / q.sc)))) + "</span>";
+        if (!cell) h += '<span class="muted">' + (c === NOWC && yd > D.yToday ? "After today" : "No reading") + "</span>";
+        else {
+          var sv = cell.p[ind.k], rd = ind.read(rowRaw(cell.o));
+          h += '<span><i class="cyc-k" style="background:' + (sv == null ? "var(--surf2)" : smoothCol(sv)) + '"></i>' + esc(ind.name) + ": " + esc(rd || "—") + ' → <b class="mono">' + (sv == null ? "—" : Math.round(sv)) + "</b></span>" +
+            '<span class="hc-x muted">weight ' + ind.w + " · " + esc(grpOf(ind)) + "</span>";
+          h += "<span>" + (S.wfEq ? "Average of the 16" : "Value score") + ' <b class="mono">' + (cell.v == null ? "—" : Math.round(cell.v)) + "</b>" + (cell.v == null ? "" : " · " + bandName(cell.v)) + (cell.o.p ? ' · <span class="mono">' + usd(cell.o.p) + "</span>" : "") + "</span>";
+          if (cell.m != null) h += '<span>Bottom match <b class="mono">' + Math.round(cell.m) + "%</b></span>";
+          if (c !== NOWC && cell.o.p) h += '<span class="hc-x muted">−' + Math.abs((cell.o.p / c.topP - 1) * 100).toFixed(0) + "% from its top · " + (cell.o.d < c.low ? "low " + Math.max(1, Math.round(daysBetween(cell.o.d, c.low) / 7)) + " wk later, " + Math.abs((c.lowP / cell.o.p - 1) * 100).toFixed(0) + "% lower" : Math.round(daysBetween(c.low, cell.o.d) / 7) + " wk after its low") + "</span>";
+        }
+      } else {
+        D.cyc.forEach(function (q) {
+          var cell = q.cells[ri], c = q.c;
+          h += '<span><i class="cyc-k" style="background:' + CYC_COL[c.id] + '"></i>' + esc(c === NOWC ? "Now" : c.name) + ' <b class="mono">' + (cell && cell.v != null ? Math.round(cell.v) : "—") + "</b>" + (cell && cell.m != null ? ' · match <b class="mono">' + Math.round(cell.m) + "%</b>" : "") + (cell ? ' <span class="muted">' + fdy(cell.o.d) + "</span>" : "") + "</span>";
+        });
+      }
+    }
+    tip.innerHTML = h; tip.style.display = "flex";
+    var wr = $("wf").getBoundingClientRect(), px = e.clientX - wr.left, tw = tip.offsetWidth, th = tip.offsetHeight, left = px + 14, top = e.clientY - wr.top + 16;
+    if (left + tw > wr.width) left = px - tw - 14;
+    if (top + th > wr.height) top = Math.max(0, e.clientY - wr.top - th - 12);
+    tip.style.left = Math.max(0, left) + "px"; tip.style.top = Math.max(0, top) + "px";
+  }
+  function wfHide() { var t = $("wf-tip"); if (t) t.style.display = "none"; var hl = document.getElementById("wf-hl"); if (hl) hl.style.display = "none"; }
+  (function () {
+    var sc = $("wf-sc"); if (!sc) return;
+    sc.addEventListener("pointermove", wfPointer);
+    sc.addEventListener("pointerdown", wfPointer);
+    sc.addEventListener("pointerleave", wfHide);
+    sc.addEventListener("scroll", wfHide, { passive: true });
+    $("hv").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.hview = b.getAttribute("data-v") === "wf" ? "wf" : "line"; sset("bbm.hview", S.hview); S.hzoom = null; syncHc(); renderHistory(); });
+    $("wf-eq").addEventListener("click", function () { S.wfEq = !S.wfEq; sset("bbm.wfeq", S.wfEq ? "1" : "0"); syncHc(); renderHistory(); });
+    // your expected low: days from this cycle's top; setting it lines past cycles up by it (stretched)
+    $("hc-exp").addEventListener("change", function () {
+      var raw = this.value.trim(), v = Math.round(+raw), was = S.elow;
+      if (!raw) S.elow = null; else if (v >= 200 && v <= 1500) S.elow = v; else { this.value = S.elow || ""; return; }
+      if (S.elow) { sset("bbm.elow", String(S.elow)); if (!was) S.hcmp.a = "exp"; }
+      else { try { localStorage.removeItem("bbm.elow"); } catch (er) {} if (S.hcmp.a === "exp") S.hcmp.a = "top"; }
+      sset("bbm.hcmp", JSON.stringify(S.hcmp)); S.hzoom = null; syncHc(); renderHistory();
+    });
+    syncHc();
+  })();
   function applyLv() {
     Array.prototype.forEach.call(document.querySelectorAll("#lv button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-l") === S.lv ? "true" : "false"); });
     $("hl-score").textContent = "Value score at the close, " + (S.lv === "adj" ? "small-cycle" : "classic") + " levels (daily from the Oct 2025 top, weekly before)";
@@ -1924,9 +2730,12 @@
     var b = e.target.closest("button"); if (!b) return;
     S.win = +b.getAttribute("data-w"); sset("bbm.win", String(S.win)); renderP2S();
   });
-  $("hist").addEventListener("pointermove", histPointer);
-  $("hist").addEventListener("pointerdown", histPointer);
-  $("hist").addEventListener("pointerleave", hideHistTip);
+  $("hist").addEventListener("pointermove", function (e) { if (hz) hzMove(e); else histPointer(e); });
+  $("hist").addEventListener("pointerdown", function (e) { hzDown(e); histPointer(e); });
+  $("hist").addEventListener("pointerup", hzUp);
+  $("hist").addEventListener("pointercancel", function () { hz = null; var sel = document.getElementById("hsel"); if (sel) sel.style.display = "none"; });
+  $("hist").addEventListener("pointerleave", function () { if (!hz) hideHistTip(); });
+  $("hist").addEventListener("dblclick", hzReset);
   function enterKiosk() {
     document.body.classList.add("kiosk");
     var el = document.documentElement; try { if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen(); } catch (e) {}
@@ -2107,7 +2916,11 @@
   (function () {
     var board = $("board"); if (!board) return;
     // on a phone the price card starts as a summary (price and the three answers)
-    var tc0 = board.querySelector(".top-card"); if (tc0 && window.innerWidth <= 560) tc0.setAttribute("data-def", "sum");
+    // (it follows the width: a page opened in a hidden or narrow window gets the full card once the window is wide)
+    var tc0 = board.querySelector(".top-card");
+    function topDef() { if (!tc0) return; var d = window.innerWidth > 0 && window.innerWidth <= 560 ? "sum" : "full"; if (tc0.getAttribute("data-def") !== d) { tc0.setAttribute("data-def", d); cvApply(tc0); flowFix(); } }
+    if (tc0) tc0.setAttribute("data-def", window.innerWidth > 0 && window.innerWidth <= 560 ? "sum" : "full");
+    var tdT = 0; window.addEventListener("resize", function () { clearTimeout(tdT); tdT = setTimeout(topDef, 150); });
     cvCards().forEach(function (c) {
       var hd = c.querySelector(".card-h"); if (!hd || hd.parentNode !== c) return;
       var nm = esc(c.getAttribute("data-name") || c.getAttribute("data-card")), top = c.classList.contains("top-card");
@@ -2437,10 +3250,249 @@
     apply();
     if (qs.get("debug") === "1") window.__arr = { apply: apply, get L() { return L; }, get R() { return R; }, get H() { return H; }, get free() { return free; } };
   })();
+  // ---------- Ask: questions about the page, answered by a model on your own computer (Ollama) ----------
+  // Off unless this device turns it on (open the page once with ?ai=1). Nothing loads for other visitors.
+  // The page sends the model a short brief (the section's numbers and help text) and the question. Nothing else leaves the browser.
+  (function () {
+    var q0 = qs.get("ai"); if (q0 === "1") sset("bbm.ai", "1"); else if (q0 === "0") sset("bbm.ai", "0");
+    var panel = $("ai"), btn = $("ai-b"), board = $("board"); if (!panel || !btn || !board) return;
+    var AI = { on: sget("bbm.ai") === "1", url: sget("bbm.ai.url") || "http://localhost:11434", model: sget("bbm.ai.model") || "", msgs: [], ctrl: null, sec: "page", lastSec: null, listed: false };
+    var ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.2 2.4c-.5.2-.7.6-.7 1.1v.4"/><path d="M12 16.3v.2"/></svg>';
+    var log = $("ai-log"), form = $("ai-form"), ta = $("ai-q"), send = $("ai-send"), stEl = $("ai-st"), sel = $("ai-sec"), msel = $("ai-model"), uin = $("ai-url");
+    function st(t, cls) { stEl.textContent = t || ""; stEl.className = "sub ai-st" + (cls ? " " + cls : ""); }
+    // ----- turning it on and off -----
+    function cards() { return Array.prototype.filter.call(board.children, function (c) { return c.hasAttribute && c.hasAttribute("data-card"); }); }
+    function addAsk() {
+      cards().forEach(function (card) {
+        var h = card.querySelector(".card-h"); if (!h || h.parentNode !== card || h.querySelector(".ai-ask")) return;
+        var nm = card.getAttribute("data-name") || "this section", b = document.createElement("button");
+        b.type = "button"; b.className = "ai-ask"; b.setAttribute("data-nocap", ""); b.setAttribute("data-ask", card.getAttribute("data-card"));
+        b.setAttribute("aria-label", "Ask about " + nm); b.title = "Ask about " + nm; b.innerHTML = ICON;
+        b.addEventListener("click", function (e) { e.stopPropagation(); open(card.getAttribute("data-card")); });
+        h.appendChild(b);
+      });
+    }
+    function setOn(on) {
+      AI.on = on; sset("bbm.ai", on ? "1" : "0");
+      btn.setAttribute("aria-pressed", on ? "true" : "false"); document.body.classList.toggle("ai-on", on);
+      if (on) addAsk(); else { Array.prototype.forEach.call(document.querySelectorAll(".ai-ask"), function (b) { b.remove(); }); close(); }
+    }
+    // ----- the panel -----
+    function fillSecs() {
+      var h = '<option value="page">Whole page</option>';
+      cards().forEach(function (c) { h += '<option value="' + esc(c.getAttribute("data-card")) + '">' + esc(c.getAttribute("data-name") || c.getAttribute("data-card")) + "</option>"; });
+      sel.innerHTML = h; sel.value = AI.sec; if (sel.value !== AI.sec) { AI.sec = "page"; sel.value = "page"; }
+    }
+    function open(sec) {
+      fillSecs(); if (sec) { AI.sec = sec; sel.value = sec; if (sel.value !== sec) { AI.sec = "page"; sel.value = "page"; } }
+      panel.hidden = false; btn.setAttribute("aria-expanded", "true"); document.body.classList.add("ai-open");
+      uin.value = AI.url;
+      if (!AI.listed) listModels();
+      ta.placeholder = "Ask about " + (AI.sec === "page" ? "the page" : sel.options[sel.selectedIndex].text);
+      setTimeout(function () { ta.focus(); }, 30);
+    }
+    function close() { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); document.body.classList.remove("ai-open"); }
+    btn.addEventListener("click", function () { if (!AI.on) { setOn(true); open(); } else setOn(false); });
+    $("ai-x").addEventListener("click", function () { close(); btn.focus(); });
+    panel.addEventListener("keydown", function (e) { if (e.key === "Escape") { close(); btn.focus(); } });
+    sel.addEventListener("change", function () { AI.sec = sel.value; ta.placeholder = "Ask about " + (AI.sec === "page" ? "the page" : sel.options[sel.selectedIndex].text); });
+    $("ai-set-b").addEventListener("click", function () { var s = $("ai-set"), on = s.hidden; s.hidden = !on; this.setAttribute("aria-expanded", on ? "true" : "false"); });
+    $("ai-off").addEventListener("click", function () { setOn(false); });
+    $("ai-new").addEventListener("click", function () { stop(); AI.msgs = []; AI.lastSec = null; log.innerHTML = ""; ta.focus(); });
+    uin.addEventListener("change", function () { var v = uin.value.trim().replace(/\/+$/, ""); if (!/^https?:\/\//.test(v)) v = "http://" + v; AI.url = v; uin.value = v; sset("bbm.ai.url", v); AI.listed = false; listModels(); });
+    msel.addEventListener("change", function () { AI.model = msel.value; sset("bbm.ai.model", AI.model); });
+    $("ai-test").addEventListener("click", listModels);
+    Array.prototype.forEach.call(document.querySelectorAll(".ai-orig"), function (x) { x.textContent = location.origin; });
+    // ----- talking to Ollama -----
+    function aiFetch(path, opt) {
+      var u = AI.url.replace(/\/+$/, "") + path, o = opt || {}, host = "";
+      try { host = new URL(u).hostname; } catch (e) {}
+      var loop = /^(localhost|127(\.\d+){3}|\[::1\])$/.test(host), lan = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) || /\.local$/.test(host);
+      var o2 = {}; Object.keys(o).forEach(function (k) { o2[k] = o[k]; });
+      if (loop) o2.targetAddressSpace = "loopback"; else if (lan) o2.targetAddressSpace = "local";
+      return fetch(u, o2).catch(function (e) { if ((e && e.name === "AbortError") || !o2.targetAddressSpace) throw e; return fetch(u, o); });
+    }
+    function errText(e) {
+      if (e && e.http === 404) return "Ollama could not find the model" + (e.msg ? " (" + e.msg + ")" : "") + ". Pick another model, or pull it first.";
+      if (e && e.http) return "Ollama answered with an error (" + e.http + ")" + (e.msg ? ": " + e.msg : "") + ".";
+      return "Can't reach Ollama at " + AI.url + ". Check that Ollama is running, that OLLAMA_ORIGINS includes " + location.origin + ", and that you allowed this page to reach your local network. Safari blocks this: use Chrome, Edge or Firefox.";
+    }
+    function listModels() {
+      st("Connecting to " + AI.url + "…");
+      return aiFetch("/api/tags").then(function (r) { if (!r.ok) throw { http: r.status }; return r.json(); }).then(function (j) {
+        var ms = (j.models || []).map(function (m) { return { n: m.name, s: m.details && m.details.parameter_size }; }).filter(function (m) { return m.n; });
+        ms.sort(function (a, b) { return a.n < b.n ? -1 : 1; });
+        msel.innerHTML = ms.length ? ms.map(function (m) { return '<option value="' + esc(m.n) + '">' + esc(m.n + (m.s ? " · " + m.s : "")) + "</option>"; }).join("") : '<option value="">No models installed</option>';
+        if (!AI.model || !ms.some(function (m) { return m.n === AI.model; })) { AI.model = ms.length ? ms[0].n : ""; if (AI.model) sset("bbm.ai.model", AI.model); }
+        msel.value = AI.model; AI.listed = true;
+        st(ms.length ? "Connected. Using " + AI.model + "." : "Connected, but no models are installed. Pull one first (see Set up Ollama).", ms.length ? "ok" : "err");
+        if (!ms.length) { $("ai-set").hidden = false; $("ai-set-b").setAttribute("aria-expanded", "true"); }
+      }).catch(function (e) { AI.listed = false; msel.innerHTML = '<option value="">' + (AI.model ? esc(AI.model) : "Not connected") + "</option>"; st(errText(e), "err"); $("ai-set").hidden = false; $("ai-set-b").setAttribute("aria-expanded", "true"); });
+    }
+    // ----- the brief: what the model is told -----
+    function clean(t) { return String(t == null ? "" : t).replace(/ /g, " ").replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{2,}/g, "\n").trim(); }
+    function htmlText(h) { try { return clean(new DOMParser().parseFromString(String(h).replace(/(<span class='tt-h'>[^<]*)<\/span>/g, "$1: </span>").replace(/<span class='tt-m'>/g, " <span>"), "text/html").body.textContent); } catch (e) { return ""; } }
+    function tipText(k) { var t = TIPS[k]; if (typeof t === "function") { try { t = t(); } catch (e) { t = ""; } } return t ? htmlText(t) : ""; }
+    var SKIP = { svg: 1, BUTTON: 1, SELECT: 1, SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1 };
+    function shown(el) {
+      var out = [];
+      (function walk(n) {
+        if (n.nodeType === 3) { out.push(n.nodeValue); return; }
+        if (n.nodeType !== 1 || SKIP[n.nodeName] || n.hidden || n.id === "tip" || n.id === "cyc-tip" || (n.classList && (n.classList.contains("cst") || n.classList.contains("ai-ask")))) return;
+        var cs = getComputedStyle(n); if (cs.display === "none" || cs.visibility === "hidden") return;
+        var blk = /^(block|flex|grid|table|table-row|list-item|table-row-group|table-header-group)$/.test(cs.display), cell = cs.display === "table-cell";
+        if (blk) out.push("\n");
+        for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
+        if (cell) out.push(" | "); if (blk) out.push("\n");
+      })(el);
+      return clean(out.join(""));
+    }
+    function r0(v) { return v == null || isNaN(v) ? "n/a" : String(Math.round(v)); }
+    function pageBrief() {
+      var P = liveP() || (S.latest && S.latest.price), v = P ? scoreAt(P) : null, b = S.biNow, c = S.clk || clockNow();
+      return "As of " + new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC. BTC price $" + r0(P) + ". Value score " + r0(v) + " (" + bandName(v) + ", " + (S.lv === "adj" ? "small-cycle" : "classic") + " levels). Bottom in? " + (b && b.s != null ? r0(b.s) + " (" + biName(b.s) + ")" : "n/a") +
+        ". Day " + c.dTop + " since this cycle's top on " + NOWC.top + " at $" + r0(NOWC.topP) + ". Past cycles (top, then final low): " + CYCLES.slice(0, 3).map(function (k) { return k.name + ": top " + k.top + " $" + r0(k.topP) + ", low " + k.low + " $" + r0(k.lowP); }).join("; ") + ".\n" +
+        "Value bands: " + BANDS.map(function (x, i) { return (i === BANDS.length - 1 ? x.lo + "+" : x.lo + "-" + x.hi) + " " + x.name; }).join(", ") + ".\nHow the scores work: " + clean(($("how") || document.querySelector(".how-b") || {}).textContent || "").slice(0, 2200);
+    }
+    function histBrief() {
+      var out = ["Value score history chart. The value score (0-100) at each close for this cycle, with past cycles drawn on the same dates when that is on."];
+      var wk = [], last = null;
+      series().forEach(function (p) { if (p.d < NOWC.top) return; if (!last || daysBetween(last, p.d) >= 7) { wk.push(p.d + " " + r0(p.s) + " $" + r0(p.p)); last = p.d; } });
+      out.push("This cycle since its top, one reading a week (date, score, price):\n" + wk.join("\n"));
+      var P = liveP(); if (P) out.push("Live: score " + r0(scoreAt(P)) + " at $" + r0(P) + ".");
+      var C = hcLines(), today = utcToday();
+      if (C.length) {
+        var a = S.hcmp.a, an = hcAnchor(NOWC, a);
+        out.push("Past cycles are lined up by the " + HCMP_A[a] + " (this cycle: " + an + "). For each: the past date that lines up with today, its score then and 1, 3, 6 and 12 months later, and where its low came.");
+        C.forEach(function (Ln) {
+          var s = function (n) { return r0(hcAt(Ln.pts, addDays(today, n), Ln.tol)); }, q = hcNear(Ln.pts, today, 8 * Math.max(1, Ln.sc)), od = Ln.toPast(today), c = Ln.c;
+          out.push(c.name + ": lines up with " + od + "; score " + s(0) + ", +1 month " + s(30) + ", +3 months " + s(91) + ", +6 months " + s(182) + ", +12 months " + s(365) + "." +
+            (q && q.p ? " Price then $" + r0(q.p) + " (" + r0((q.p / c.topP - 1) * 100) + "% from its top)." : "") +
+            " Its low: " + c.low + " at $" + r0(c.lowP) + ", " + (od < c.low ? daysBetween(od, c.low) + " days after the lined-up date" : daysBetween(c.low, od) + " days before the lined-up date") + ".");
+        });
+      } else out.push("Past cycles are not shown on the chart right now.");
+      if (S.hview === "wf") {
+        var WD = wfData();
+        if (WD) {
+          var ri = Math.round((WD.yToday - WD.ys[0]) / 7);
+          out.push("The waterfall view is on: one panel per cycle; columns are the 16 signals (0-100 scores" + (S.wfEq ? ", equal widths" : ", width = weight") + "); rows are weeks from each cycle's top, lined up by the " + HCMP_A[WD.a] + (WD.a === "exp" ? ", with past cycles stretched so their lows land on the reader's expected low" : "") + ". Bottom match = 100 minus the weighted average gap between a week's 16 signal scores and the bottom signature (the average pattern within 4 weeks of the other cycles' lows; all past lows for Now). Signal scores and bottom match on the row that lines up with today:");
+          WD.cyc.forEach(function (q) { var cell = q.cells[ri]; if (!cell && q.c === NOWC) for (var k3 = ri; k3 >= 0 && !cell; k3--) cell = q.cells[k3]; if (!cell) return; out.push((q.c === NOWC ? "Now" : q.c.name) + " (" + cell.o.d + "): " + IND.map(function (d) { return d.name + " " + r0(cell.p[d.k]); }).join(", ") + "; " + (S.wfEq ? "average " : "value ") + r0(cell.v) + "; bottom match " + r0(cell.m) + "%" + (q.lowM != null ? "; its bottom match at its own low was " + r0(q.lowM) + "%" : "") + "."); });
+          var nq = WD.cyc.filter(function (q) { return q.c === NOWC; })[0];
+          if (nq && nq.sig) out.push("Bottom signature (average of past lows): " + IND.map(function (d) { return d.name + " " + r0(nq.sig[d.k]); }).join(", ") + ".");
+        }
+      }
+      if (S.elow) out.push("The reader has set an expected low for this cycle at day " + S.elow + " after the top (" + addDays(NOWC.top, S.elow) + "). It is their own scenario, not a forecast. Past tops to lows took " + CYCLES.slice(0, 3).map(function (c) { return c.name + " " + daysBetween(c.top, c.low) + " days"; }).join(", ") + ".");
+      return out.join("\n");
+    }
+    function sigBrief() {
+      var notes = IND.map(function (d) { return d.name + " (weight " + d.w + "): " + htmlText(d.what) + " " + htmlText(d.why); }).join("\n");
+      if (S.tab === "cyc") return "Signals, 'Versus past cycles' tab. " + clean($("cyc-intro").textContent) + "\nTable columns: " + (S.cycHead || []).join(" | ") + "\n" +
+        Array.prototype.map.call($("cyc-t").tBodies[0] ? $("cyc-t").tBodies[0].rows : [], function (tr) { return Array.prototype.map.call(tr.cells, function (c) { return clean(c.textContent); }).join(" | "); }).filter(function (x) { return x.replace(/[ |]/g, ""); }).join("\n") +
+        "\n" + clean($("cyc-note").textContent) + "\nSignal notes:\n" + notes;
+      var D = S.sigD; if (!D) return "";
+      var lv = liveVals(liveP());
+      return "Signals, 'Last days' tab. Each signal is scored 0-100: 100 means it reads like past cycle lows. Columns: " + D.cols.join(", ") + ", then live.\n" +
+        D.rows.map(function (r) { return r.name + (r.w ? " (weight " + r.w + ")" : "") + ", reading " + r.read + ": " + r.vals.map(function (v) { return v == null ? "-" : Math.round(v); }).join(" ") + " | live " + r0(lv[r.k]); }).join("\n") + "\nSignal notes:\n" + notes;
+    }
+    function cardBrief(id) {
+      if (id === "page") return "The whole page. Summary on screen:\n" + shown(document.querySelector('[data-card="price"]') || document.body).slice(0, 2500);
+      var card = document.querySelector('[data-card="' + id + '"]'); if (!card) return "";
+      var nm = card.getAttribute("data-name") || id, help = [], seen = {};
+      Array.prototype.forEach.call(card.querySelectorAll("[data-tipk]"), function (el) { var k = el.getAttribute("data-tipk"); if (seen[k] || /^band-|^ind-/.test(k)) return; seen[k] = 1; var t = tipText(k); if (t) help.push("- " + t); });
+      Array.prototype.forEach.call(card.querySelectorAll(".qi[data-tip]"), function (el) { var t = htmlText(el.getAttribute("data-tip")); if (t && help.indexOf("- " + t) < 0) help.push("- " + t); });
+      var body = id === "hist" ? histBrief() : id === "sig" ? sigBrief() : "On screen:\n" + shown(card).slice(0, 4000);
+      return "Section: " + nm + "\n" + body + (help.length ? "\nHelp text for this section:\n" + help.join("\n").slice(0, 3500) : "");
+    }
+    var SYS = "You answer questions about the BTC Value Monitor, a public web page that shows Bitcoin market indicators only.\n" +
+      "Rules:\n1. Use only the facts in the BRIEF and in this chat. If they do not answer the question, say so and say which part of the page could help.\n" +
+      "2. Never give financial advice. Do not say whether to buy, sell or hold, when to act, how much to put in, or what price to expect. If asked, explain what the indicators show and say the decision is the reader's.\n" +
+      "3. Use the numbers exactly as given. Do not make up readings, dates or past-cycle results.\n" +
+      "4. Write plain English: short sentences, active voice. Explain any technical term in a few words. Keep answers under 200 words unless asked for more. Use a short list when it helps.\n" +
+      "5. Scores are 0-100 marks, not probabilities. There are only three past cycles, and they overlap.";
+    // ----- the chat -----
+    function md(t) {
+      t = String(t).replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trim();
+      var h = "", list = null;
+      function inl(s) { return s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\x60([^\x60]+)\x60/g, "<code>$1</code>"); }
+      esc(t).split("\n").forEach(function (ln) {
+        var m = /^\s*(?:[-*•]|(\d+)[.)])\s+(.*)$/.exec(ln);
+        if (m) { var tg = m[1] ? "ol" : "ul"; if (list !== tg) { if (list) h += "</" + list + ">"; h += "<" + tg + ">"; list = tg; } h += "<li>" + inl(m[2]) + "</li>"; return; }
+        if (list) { h += "</" + list + ">"; list = null; }
+        if (/^#{1,4}\s+/.test(ln)) { h += "<p><b>" + inl(ln.replace(/^#{1,4}\s+/, "")) + "</b></p>"; return; }
+        if (ln.trim()) h += "<p>" + inl(ln) + "</p>";
+      });
+      return h + (list ? "</" + list + ">" : "");
+    }
+    function bubble(role, html) { var d = document.createElement("div"); d.className = "ai-m " + role; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+    function stop() { if (AI.ctrl) { try { AI.ctrl.abort(); } catch (e) {} AI.ctrl = null; } busy(false); }
+    function busy(on) { send.textContent = on ? "Stop" : "Ask"; send.classList.toggle("stop", on); ta.disabled = false; }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (AI.ctrl) { stop(); return; }
+      var q = ta.value.trim(); if (!q) return;
+      if (!AI.model) { st("Pick a model first.", "err"); $("ai-set").hidden = false; listModels(); return; }
+      if (AI.lastSec !== AI.sec) { bubble("sec", "Asking about: <b>" + esc(AI.sec === "page" ? "the whole page" : sel.options[sel.selectedIndex].text) + "</b>"); AI.lastSec = AI.sec; }
+      bubble("you", md(q)); ta.value = "";
+      var out = bubble("bot", '<p class="muted">Thinking…</p>'), text = "", raf = 0;
+      function draw() { raf = 0; out.innerHTML = md(text) || '<p class="muted">Thinking…</p>'; log.scrollTop = log.scrollHeight; }
+      var brief = "BRIEF\nPage: " + pageBrief() + "\n\n" + cardBrief(AI.sec);
+      var hist = AI.msgs.slice(-8), body = { model: AI.model, messages: [{ role: "system", content: SYS + "\n\n" + brief }].concat(hist, [{ role: "user", content: q }]), stream: true, think: false, options: { num_ctx: 8192, temperature: 0.3 } };
+      var ctrl = new AbortController(); AI.ctrl = ctrl; busy(true);
+      function go(retry) {
+        return aiFetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctrl.signal }).then(function (r) {
+          if (!r.ok) return r.text().then(function (t) { var m = t; try { m = JSON.parse(t).error || t; } catch (er) {} if (retry && /think/i.test(m)) { delete body.think; return go(false); } throw { http: r.status, msg: String(m).slice(0, 160) }; });
+          var rd = r.body.getReader(), dec = new TextDecoder(), buf = "";
+          function pump() {
+            return rd.read().then(function (x) {
+              if (x.done) return;
+              buf += dec.decode(x.value, { stream: true });
+              var lines = buf.split("\n"); buf = lines.pop();
+              lines.forEach(function (ln) {
+                if (!ln.trim()) return; var j; try { j = JSON.parse(ln); } catch (er) { return; }
+                if (j.error) throw { http: 500, msg: String(j.error).slice(0, 160) };
+                if (j.message && j.message.content) { text += j.message.content; if (!raf) raf = requestAnimationFrame(draw); }
+              });
+              return pump();
+            });
+          }
+          return pump();
+        });
+      }
+      go(true).then(function () {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        draw(); text = text.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trim();
+        if (!text) out.innerHTML = '<p class="muted">No answer came back. Try again, or pick another model.</p>';
+        else { AI.msgs.push({ role: "user", content: q }, { role: "assistant", content: text }); out.insertAdjacentHTML("beforeend", '<span class="ai-tag">AI · ' + esc(AI.model) + " · can be wrong</span>"); }
+      }).catch(function (er) {
+        if (er && er.name === "AbortError") { if (raf) cancelAnimationFrame(raf); out.innerHTML = (text ? md(text) : "") + '<p class="muted">Stopped.</p>'; return; }
+        out.innerHTML = '<p class="ai-err">' + esc(errText(er)) + "</p>"; $("ai-set").hidden = false; $("ai-set-b").setAttribute("aria-expanded", "true");
+      }).then(function () { if (AI.ctrl === ctrl) AI.ctrl = null; busy(false); });
+    });
+    ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); } });
+    setOn(AI.on);
+    if (qs.get("debug") === "1") window.__ai = { brief: function (s) { return "BRIEF\nPage: " + pageBrief() + "\n\n" + cardBrief(s || "page"); }, open: open, AI: AI };
+  })();
   // pull every source now; the page works out all scores from them in the browser
   S.dataAt = Date.now();
   fetchPrice(); fetchHourly(); fetchDaily(); loadData(); loadHist(); loadRecent();
   fetchCM(); fetchFng(); fetchLev(); fetchStable(); fetchPremium(); fetchCbbi();
+  // ---------- stay on the newest version ----------
+  // Now and then the page reads the published index.html. If it loads a newer app.js than this one, the page loads
+  // itself again (once per version in this tab), so an open tab or a cached copy never stays on an old version.
+  (function () {
+    var me = document.querySelector('script[src^="app.js"]'), cur = me ? me.getAttribute("src") : "";
+    if (!cur || !window.fetch) return;
+    function check() {
+      fetch("index.html?nc=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+        var m = /<script src="(app\.js\?v=([^"]+))"/.exec(t || ""); if (!m || m[1] === cur) return;
+        try { var k = "bbm.upd." + m[2]; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { return; }
+        var q = new URLSearchParams(location.search); q.set("v", m[2]);
+        location.replace(location.pathname + "?" + q.toString() + location.hash);
+      }).catch(function () {});
+    }
+    setTimeout(check, 3000); setInterval(check, 15 * 60 * 1000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+  })();
   if (qs.get("debug") === "1") window.__bbm = { S: S, alerts: pubAlerts, cheapWindows: cheapWindows, pastDaily: pastDaily, histVal: histVal, histValAt: histValAt, parts: parts, liveRaw: liveRaw, biLive: biLive, clockNow: clockNow, histNear: histNear, scoreAt: scoreAt, closeParts: closeParts, levAt: levAt, fg7: fg7, stable30: stable30 };
   setInterval(function () { if (!document.hidden) fetchPrice(); }, 15000);
   setInterval(renderLiveAge, 1000);

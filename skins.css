@@ -31,6 +31,18 @@
   --head: Newsreader, Georgia, serif; --body: Inter, system-ui, sans-serif; --stretch: 100%; --hw: 600; --r: 4px; --rs: 3px;
   --shadow: 0 6px 18px rgba(60,40,20,.12);
 }
+/* v11: one colour per past cycle, the same on every chart and table (Now uses the accent) */
+:root, :root[data-skin="midnight"] { --cy14: #8DA2C6; --cy18: #B48CF2; --cy22: #3CC6B0; }
+:root[data-skin="daylight"] { --cy14: #4E6890; --cy18: #7A4FC9; --cy22: #11806F; }
+:root[data-skin="terminal"] { --cy14: #9AAFB8; --cy18: #C59BFF; --cy22: #4FD1E0; }
+:root[data-skin="ocean"] { --cy14: #C9B79C; --cy18: #C3A0F5; --cy22: #E8C15A; }
+:root[data-skin="paper"] { --cy14: #4F607A; --cy18: #6B4BA8; --cy22: #17766A; }
+/* v12: signal-type colours for the waterfall (cost basis, stress, trend) */
+:root, :root[data-skin="midnight"] { --gcost: #D9B44A; --gstress: #E07BB5; --gtrend: #8BC34A; }
+:root[data-skin="daylight"] { --gcost: #9C7612; --gstress: #B03E86; --gtrend: #4E7D1A; }
+:root[data-skin="terminal"] { --gcost: #E8D06A; --gstress: #F08FC8; --gtrend: #9BE36B; }
+:root[data-skin="ocean"] { --gcost: #FF9F5A; --gstress: #F28AC2; --gtrend: #A6E36A; }
+:root[data-skin="paper"] { --gcost: #94700F; --gstress: #A23E7A; --gtrend: #4F7A1F; }
 :root[data-cb="1"] { --b0: #46337E; --b1: #365C8D; --b2: #277F8E; --b3: #1FA187; --b4: #4AC16D; --b5: #9FDA3A; }
 :root[data-cb="1"][data-light="0"] { --up: #5AA8E8; --down: #F0A050; }
 :root[data-cb="1"][data-light="1"] { --up: #1F6FB8; --down: #A85200; }
